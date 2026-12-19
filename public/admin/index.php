@@ -3,23 +3,22 @@ require_once __DIR__ . '/../../config.php';
 require_once __DIR__ . '/../../includes/db.php';
 require_once __DIR__ . '/../../includes/auth.php';
 require_once __DIR__ . '/../../includes/helpers.php';
-require_once __DIR__ . '/layout.php';
 
 require_login();
 
+require_once __DIR__ . '/layout.php';
+
 $pdo = db();
 
-$totalPosts      = $pdo->query('SELECT COUNT(*) FROM posts')->fetchColumn();
-$publishedPosts  = $pdo->query("SELECT COUNT(*) FROM posts WHERE status='published'")->fetchColumn();
-$draftPosts      = $pdo->query("SELECT COUNT(*) FROM posts WHERE status='draft'")->fetchColumn();
-$totalCategories = $pdo->query('SELECT COUNT(*) FROM categories')->fetchColumn();
-$totalTags       = $pdo->query('SELECT COUNT(*) FROM tags')->fetchColumn();
+$totalMessages     = $pdo->query('SELECT COUNT(*) FROM messages')->fetchColumn();
+$unreadMessages    = $pdo->query("SELECT COUNT(*) FROM messages WHERE is_read = 0")->fetchColumn();
+$totalProjects     = $pdo->query('SELECT COUNT(*) FROM projects')->fetchColumn();
+$publishedProjects = $pdo->query("SELECT COUNT(*) FROM projects WHERE status='published'")->fetchColumn();
 
-$recent = $pdo->query("
-    SELECT p.id, p.title, p.slug, p.status, p.created_at, c.name AS cat_name
-    FROM posts p
-    LEFT JOIN categories c ON c.id = p.category_id
-    ORDER BY p.created_at DESC
+$recentMessages = $pdo->query("
+    SELECT m.id, m.name, m.email, m.subject, m.is_read, m.created_at
+    FROM messages m
+    ORDER BY m.created_at DESC
     LIMIT 8
 ")->fetchAll();
 
@@ -28,71 +27,67 @@ layout_head('Dashboard');
 <div class="topbar">
   <div class="topbar-title">Dashboard</div>
   <div class="topbar-right">
-    <a class="tb-btn tb-btn-primary" href="<?= ADMIN_URL ?>/posts/create.php">+ New Post</a>
+    <a class="tb-btn tb-btn-ghost" href="<?= BLOG_URL ?>/admin/index.php" target="_blank">Blog Admin ↗</a>
+    <a class="tb-btn tb-btn-primary" href="<?= ADMIN_URL ?>/settings/index.php">⚙️ Site Settings</a>
   </div>
 </div>
 
 <div class="content">
   <?php render_flash(); ?>
 
-  <div class="stats-row" style="grid-template-columns:repeat(5,1fr);">
+  <div class="stats-row" style="grid-template-columns:repeat(4,1fr);">
     <div class="stat-card">
-      <div class="stat-num"><?= $totalPosts ?></div>
-      <div class="stat-label">Total Posts</div>
+      <div class="stat-num"><?= $totalMessages ?></div>
+      <div class="stat-label">Total Messages</div>
     </div>
     <div class="stat-card">
-      <div class="stat-num"><?= $publishedPosts ?></div>
-      <div class="stat-label">Published</div>
+      <div class="stat-num"><?= $unreadMessages ?></div>
+      <div class="stat-label">Unread</div>
     </div>
     <div class="stat-card">
-      <div class="stat-num"><?= $draftPosts ?></div>
-      <div class="stat-label">Drafts</div>
+      <div class="stat-num"><?= $totalProjects ?></div>
+      <div class="stat-label">Total Projects</div>
     </div>
     <div class="stat-card">
-      <div class="stat-num"><?= $totalCategories ?></div>
-      <div class="stat-label">Categories</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-num"><?= $totalTags ?></div>
-      <div class="stat-label">Tags</div>
+      <div class="stat-num"><?= $publishedProjects ?></div>
+      <div class="stat-label">Published Projects</div>
     </div>
   </div>
 
   <div class="card">
     <div class="card-header">
-      <div class="card-title">Recent Posts</div>
-      <a class="tb-btn tb-btn-ghost" href="<?= ADMIN_URL ?>/posts/index.php">View All</a>
+      <div class="card-title">Recent Messages</div>
+      <a class="tb-btn tb-btn-ghost" href="<?= ADMIN_URL ?>/messages/index.php">View All</a>
     </div>
-    <?php if ($recent): ?>
+    <?php if ($recentMessages): ?>
       <table class="tbl">
         <thead>
           <tr>
-            <th>Title</th>
-            <th>Category</th>
-            <th>Status</th>
+            <th>Name</th>
+            <th>Subject</th>
             <th>Date</th>
+            <th>Status</th>
             <th></th>
           </tr>
         </thead>
         <tbody>
-          <?php foreach ($recent as $p): ?>
+          <?php foreach ($recentMessages as $m): ?>
             <tr>
-              <td style="color:var(--white);font-weight:600;max-width:280px;">
-                <?= e($p['title']) ?>
+              <td style="color:var(--white);font-weight:600;max-width:220px;">
+                <?= e($m['name']) ?>
               </td>
-              <td><?= e($p['cat_name'] ?? '—') ?></td>
+              <td><?= e($m['subject'] ?: '—') ?></td>
+              <td><?= fmt_date($m['created_at']) ?></td>
               <td>
-                <span class="badge badge-<?= $p['status'] ?>">
-                  <?= $p['status'] === 'published' ? '● Published' : '○ Draft' ?>
-                </span>
+                <?php if ($m['is_read']): ?>
+                  <span class="badge badge-published">● Read</span>
+                <?php else: ?>
+                  <span class="badge badge-draft">● Unread</span>
+                <?php endif; ?>
               </td>
-              <td><?= fmt_date($p['created_at']) ?></td>
               <td>
                 <div class="actions">
-                  <a class="act-btn" href="<?= ADMIN_URL ?>/posts/edit.php?id=<?= $p['id'] ?>">Edit</a>
-                  <?php if ($p['status'] === 'published'): ?>
-                    <a class="act-btn" href="<?= SITE_URL ?>/post/<?= e($p['slug']) ?>" target="_blank">View</a>
-                  <?php endif; ?>
+                  <a class="act-btn" href="<?= ADMIN_URL ?>/messages/index.php">View</a>
                 </div>
               </td>
             </tr>
@@ -101,10 +96,10 @@ layout_head('Dashboard');
       </table>
     <?php else: ?>
       <div class="empty">
-        <div class="empty-icon">📝</div>
-        <div class="empty-title">No posts yet</div>
+        <div class="empty-icon">📬</div>
+        <div class="empty-title">No messages yet</div>
         <p style="margin-top:0.5rem;font-size:0.84rem;">
-          <a href="<?= ADMIN_URL ?>/posts/create.php" style="color:var(--teal);">Create your first post →</a>
+          Contact form submissions will show up here.
         </p>
       </div>
     <?php endif; ?>

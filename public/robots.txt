@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+
+Sitemap: https://ahmed-olusesi.com/sitemap.xml
+Sitemap: https://blog.ahmed-olusesi.com/sitemap.xml

@@ -3,11 +3,11 @@
 -- Run this in phpMyAdmin to set up the database
 -- ============================================================
 
-CREATE DATABASE IF NOT EXISTS `ahmed_blog`
+CREATE DATABASE IF NOT EXISTS `efgvferg_ahmed_olusesi`
   CHARACTER SET utf8mb4
   COLLATE utf8mb4_unicode_ci;
 
-USE `ahmed_blog`;
+USE `efgvferg_ahmed_olusesi`;
 
 -- ── Admins ────────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS `admins` (
@@ -78,7 +78,7 @@ CREATE TABLE IF NOT EXISTS `subscribers` (
 
 -- Default admin (password: admin123 — change immediately!)
 INSERT INTO `admins` (`name`, `email`, `password`) VALUES
-('Ahmed Olusesi', 'admin@ahmed-olusesi.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi');
+('Ahmed Olusesi', 'hello@ahmed-olusesi.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi');
 
 -- Default categories
 INSERT INTO `categories` (`name`, `slug`) VALUES

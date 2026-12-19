@@ -27,13 +27,14 @@
     }
 
     /* ─── HERO ─── */
+    .hero-section { padding: 2rem 0 4rem; }
     .hero {
       min-height: calc(100vh - 90px);
       display: grid;
       grid-template-columns: 1fr 1fr;
       align-items: center;
       gap: 4rem;
-      padding: 4rem 0 5rem;
+      padding: 1rem 0 4rem;
       position: relative;
     }
     .hero::after {
@@ -268,7 +269,8 @@
     }
 
     @media (max-width: 960px) {
-      .hero { grid-template-columns: 1fr; min-height: auto; padding: 3rem 0 4rem; }
+      .hero-section { padding: 1.5rem 0 3rem; }
+      .hero { grid-template-columns: 1fr; min-height: auto; padding: 1rem 0 3rem; }
       .hero-right { display: none; }
       /* FIX: stats go 2x2 on tablet */
       .stats-inner { grid-template-columns: 1fr 1fr; }
@@ -305,7 +307,7 @@
     <!-- ════════════════════════════════
          HERO
     ═════════════════════════════════ -->
-    <section class="section">
+    <section class="section hero-section">
       <div class="container">
         <div class="hero">
 
@@ -320,21 +322,21 @@
               that ship.
             </h1>
             <p class="hero-desc reveal reveal-d1">
-              I'm Ahmed — a full-stack software developer based in Lagos.
+              I'm Ahmed — a fullstack software developer based in Lagos.
               I design and build complete digital products: responsive web apps,
               cross-platform mobile apps, secure APIs, and the infrastructure
-              that keeps them running. Seven years across agencies and product
+              that keeps them running. Fifeteen years across agencies and product
               companies, shipping things people actually use.
             </p>
             <div class="hero-actions reveal reveal-d2">
-              <a href="portfolio.php" class="btn btn-primary btn-lg">
+              <a href="/portfolio" class="btn btn-primary btn-lg">
                 View My Work
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                   <path d="M5 12h14M12 5l7 7-7 7"/>
                 </svg>
               </a>
               <div class="hero-divider"></div>
-              <a href="about.php" class="btn btn-ghost btn-lg">About Me</a>
+              <a href="/about" class="btn btn-ghost btn-lg">About Me</a>
             </div>
           </div>
 
@@ -596,7 +598,7 @@
             <div class="eyebrow reveal">Selected Work</div>
             <h2 class="display-md reveal reveal-d1">Featured projects</h2>
           </div>
-          <a href="portfolio.php" class="btn btn-ghost reveal reveal-d2">Full Portfolio →</a>
+          <a href="/portfolio" class="btn btn-ghost reveal reveal-d2">Full Portfolio →</a>
         </div>
         <div class="proj-grid">
 
@@ -619,7 +621,7 @@
             </div>
             <div class="proj-footer">
               <span class="proj-year">2024 · Full-Stack · Enterprise</span>
-              <a href="portfolio.php" class="proj-link">Case Study →</a>
+              <a href="/portfolio" class="proj-link">Case Study →</a>
             </div>
           </div>
 
@@ -639,7 +641,7 @@
               </div>
               <div class="proj-footer proj-footer-sm">
                 <span class="proj-year">2023 · Full-Stack</span>
-                <a href="portfolio.php" class="proj-link">View →</a>
+                <a href="/portfolio" class="proj-link">View →</a>
               </div>
             </div>
             <div class="proj-card reveal reveal-d2">
@@ -657,7 +659,7 @@
               </div>
               <div class="proj-footer proj-footer-sm">
                 <span class="proj-year">2023 · Mobile</span>
-                <a href="portfolio.php" class="proj-link">View →</a>
+                <a href="/portfolio" class="proj-link">View →</a>
               </div>
             </div>
           </div>
@@ -754,8 +756,8 @@
             </p>
           </div>
           <div class="cta-right">
-            <a href="contact.php" class="btn btn-primary btn-lg">Start a Conversation →</a>
-            <a href="portfolio.php" class="btn btn-ghost btn-lg">View My Work</a>
+            <a href="/contact" class="btn btn-primary btn-lg">Start a Conversation →</a>
+            <a href="/portfolio" class="btn btn-ghost btn-lg">View My Work</a>
           </div>
         </div>
       </div>
@@ -782,8 +784,3 @@
 
 </body>
 </html>
-<?php
-
-echo "hello";
-
-?>

@@ -1,0 +1,89 @@
+[10-Aug-2026 06:02:36 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[11-Aug-2026 19:03:15 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[11-Aug-2026 19:04:24 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[13-Aug-2026 01:50:43 UTC] PHP Fatal error:  Uncaught Error: Undefined constant "BLOG_UPLOAD_URL" in /home/efgvferg/public_html/public/blog.php:267
+Stack trace:
+#0 {main}
+  thrown in /home/efgvferg/public_html/public/blog.php on line 267
+[13-Aug-2026 01:50:50 UTC] PHP Fatal error:  Uncaught Error: Undefined constant "BLOG_UPLOAD_URL" in /home/efgvferg/public_html/public/blog.php:267
+Stack trace:
+#0 {main}
+  thrown in /home/efgvferg/public_html/public/blog.php on line 267
+[13-Aug-2026 08:21:36 UTC] PHP Fatal error:  Uncaught Error: Undefined constant "BLOG_UPLOAD_URL" in /home/efgvferg/public_html/public/blog.php:267
+Stack trace:
+#0 {main}
+  thrown in /home/efgvferg/public_html/public/blog.php on line 267
+[13-Aug-2026 16:16:26 UTC] PHP Fatal error:  Uncaught Error: Undefined constant "BLOG_UPLOAD_URL" in /home/efgvferg/public_html/public/blog.php:267
+Stack trace:
+#0 {main}
+  thrown in /home/efgvferg/public_html/public/blog.php on line 267
+[13-Aug-2026 16:48:53 UTC] PHP Fatal error:  Uncaught Error: Undefined constant "BLOG_UPLOAD_URL" in /home/efgvferg/public_html/public/blog.php:267
+Stack trace:
+#0 {main}
+  thrown in /home/efgvferg/public_html/public/blog.php on line 267
+[13-Aug-2026 18:59:15 UTC] PHP Fatal error:  Uncaught Error: Undefined constant "BLOG_UPLOAD_URL" in /home/efgvferg/public_html/public/blog.php:267
+Stack trace:
+#0 {main}
+  thrown in /home/efgvferg/public_html/public/blog.php on line 267
+[17-Aug-2026 22:23:50 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[24-Aug-2026 00:37:32 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[31-Aug-2026 10:38:41 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[06-Sep-2026 04:50:00 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[09-Sep-2026 02:53:07 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[21-Sep-2026 04:50:12 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[21-Sep-2026 23:26:38 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[23-Sep-2026 11:17:18 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[24-Sep-2026 23:52:17 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[25-Sep-2026 00:22:02 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[25-Sep-2026 04:08:21 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[28-Sep-2026 16:44:31 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[30-Sep-2026 00:19:57 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[01-Oct-2026 10:52:15 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[02-Oct-2026 03:24:51 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[04-Oct-2026 10:47:31 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[06-Oct-2026 02:55:37 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[06-Oct-2026 07:19:04 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[06-Oct-2026 07:19:12 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[08-Oct-2026 01:19:20 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[09-Oct-2026 11:38:56 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[09-Oct-2026 15:39:06 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[09-Oct-2026 15:39:39 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[09-Oct-2026 15:40:08 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[09-Oct-2026 15:40:40 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[09-Oct-2026 22:11:42 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[10-Oct-2026 17:57:01 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[11-Oct-2026 00:26:21 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[11-Oct-2026 00:26:29 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[11-Oct-2026 00:26:57 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[11-Oct-2026 00:27:30 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[11-Oct-2026 00:27:59 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[14-Oct-2026 04:56:23 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[15-Oct-2026 19:04:04 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[16-Oct-2026 09:29:50 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[16-Oct-2026 09:30:18 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[16-Oct-2026 09:30:51 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[16-Oct-2026 09:31:20 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[17-Oct-2026 04:33:59 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[17-Oct-2026 06:24:42 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[17-Oct-2026 15:38:46 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[17-Oct-2026 15:39:47 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[17-Oct-2026 15:40:48 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[17-Oct-2026 15:41:50 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[19-Oct-2026 11:29:04 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[20-Oct-2026 02:27:36 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[20-Oct-2026 05:45:06 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[21-Oct-2026 19:19:20 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[22-Oct-2026 11:17:39 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[25-Oct-2026 18:21:51 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[26-Oct-2026 11:58:17 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[27-Oct-2026 01:41:42 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[28-Oct-2026 03:03:18 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[01-Nov-2026 16:09:03 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[01-Nov-2026 20:54:00 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[08-Nov-2026 06:23:06 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[08-Nov-2026 06:23:27 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[08-Nov-2026 06:23:47 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[01-Dec-2026 11:28:43 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[04-Dec-2026 11:54:55 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[04-Dec-2026 11:55:15 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable
+[13-Dec-2026 10:04:24 UTC] PHPMailer error: SMTP Error: Could not connect to SMTP host. Failed to connect to server SMTP server error: Failed to connect to server SMTP code: 101 Additional SMTP info: Network is unreachable

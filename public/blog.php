@@ -61,7 +61,7 @@ $posts = $postsSt->fetchAll();
 
 // Get featured post (first published with image)
 $featSt = $pdo->prepare("
-    SELECT p.id, p.title, p.slug, p.excerpt, p.featured_image, p.created_at,
+    SELECT p.id, p.title, p.slug, p.excerpt, p.featured_image, p.body, p.created_at,
            c.name AS cat_name, c.slug AS cat_slug
     FROM posts p
     LEFT JOIN categories c ON c.id = p.category_id
@@ -261,10 +261,10 @@ $allTags = $pdo->query("
 
         <?php if ($featured && !$search && !$catFilter && !$tagFilter): ?>
           <div class="eyebrow reveal" style="margin-bottom:1.25rem;">Featured</div>
-          <a href="<?= SITE_URL ?>/post/<?= e($featured['slug']) ?>" class="feat-post reveal reveal-d1">
+          <a href="<?= BLOG_URL ?>/post/<?= e($featured['slug']) ?>" class="feat-post reveal reveal-d1">
             <div class="feat-thumb">
               <?php if ($featured['featured_image']): ?>
-                <img src="<?= UPLOAD_URL ?>/<?= e($featured['featured_image']) ?>" alt="<?= e($featured['title']) ?>" />
+                <img src="<?= BLOG_URL ?>/uploads/<?= e($featured['featured_image']) ?>" alt="<?= e($featured['title']) ?>" />
               <?php else: ?>
                 <div class="feat-thumb-placeholder feat-placeholder-text"><?= strtoupper(substr($featured['title'], 0, 6)) ?></div>
               <?php endif; ?>
@@ -297,10 +297,10 @@ $allTags = $pdo->query("
               $delay = $i % 3 === 1 ? ' reveal-d1' : ($i % 3 === 2 ? ' reveal-d2' : '');
               $gradientIndex = ($i % 6) + 1;
             ?>
-              <a href="<?= SITE_URL ?>/post/<?= e($p['slug']) ?>" class="blog-card reveal<?= $delay ?>">
+              <a href="<?= BLOG_URL ?>/post/<?= e($p['slug']) ?>" class="blog-card reveal<?= $delay ?>">
                 <div class="blog-thumb">
                   <?php if ($p['featured_image']): ?>
-                    <img src="<?= UPLOAD_URL ?>/<?= e($p['featured_image']) ?>" alt="<?= e($p['title']) ?>" />
+                    <img src="<?= BLOG_URL ?>/uploads/<?= e($p['featured_image']) ?>" alt="<?= e($p['title']) ?>" />
                   <?php else: ?>
                     <div class="blog-thumb-placeholder"><?= strtoupper(substr($p['title'], 0, 4)) ?></div>
                   <?php endif; ?>

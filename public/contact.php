@@ -213,6 +213,7 @@ require_once __DIR__ . '/../vendor/autoload.php';
 require_once __DIR__ . '/../config.php';
 require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/helpers.php';
+require_once __DIR__ . '/../includes/settings.php';
 
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\SMTP;
@@ -311,24 +312,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['fname'])) {
             <div class="avail-block">
               <div class="avail-dot"></div>
               <div>
-                <div class="avail-text">Currently available for new projects</div>
-                <div class="avail-sub">Freelance · Contract · Full-time — remote worldwide</div>
+                <div class="avail-text"><?= e(get_setting('availability_text', 'Currently available for new projects')) ?></div>
+                <div class="avail-sub"><?= e(get_setting('availability_sub', 'Freelance · Contract · Full-time — remote worldwide')) ?></div>
               </div>
             </div>
 
             <div class="info-stack">
+              <?php
+              $contactCity = get_setting('contact_city', 'Ikeja, Lagos — Nigeria');
+              $contactMail = get_setting('contact_email', 'hello@ahmed-olusesi.com');
+              $phone1  = get_setting('contact_phone1', '+234 906 193 7121');
+              $phone2  = get_setting('contact_phone2', '+234 807 457 4512');
+              ?>
               <div class="info-card">
                 <div class="ic-icon">📍</div>
                 <div>
                   <div class="ic-label">Based in</div>
-                  <div class="ic-val">Ikeja, Lagos — Nigeria</div>
+                  <div class="ic-val"><?= e($contactCity) ?></div>
                 </div>
               </div>
               <div class="info-card">
                 <div class="ic-icon">📧</div>
                 <div>
                   <div class="ic-label">Email</div>
-                  <div class="ic-val"><a href="mailto:olusesia@gmail.com">olusesia@gmail.com</a></div>
+                  <div class="ic-val"><a href="mailto:<?= e($contactMail) ?>"><?= e($contactMail) ?></a></div>
                 </div>
               </div>
               <div class="info-card">
@@ -336,8 +343,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['fname'])) {
                 <div>
                   <div class="ic-label">Phone</div>
                   <div class="ic-val">
-                    <a href="tel:+2349061937121">+234 906 193 7121</a><br />
-                    <a href="tel:+2348074574512">+234 807 457 4512</a>
+                    <?php if ($phone1): ?><a href="tel:<?= e(preg_replace('/[^0-9+]/', '', $phone1)) ?>"><?= e($phone1) ?></a><?php endif; ?>
+                    <?php if ($phone2): ?><br /><a href="tel:<?= e(preg_replace('/[^0-9+]/', '', $phone2)) ?>"><?= e($phone2) ?></a><?php endif; ?>
                   </div>
                 </div>
               </div>
@@ -359,8 +366,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['fname'])) {
 
             <p style="font-size:0.63rem;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--slate);margin-bottom:1rem;">Connect</p>
             <div class="social-row">
-              <a href="https://github.com/olasesi" target="_blank" rel="noopener" class="soc-btn">⌥ GitHub</a>
-              <a href="https://linkedin.com/in/ahmedolusesi" target="_blank" rel="noopener" class="soc-btn">🔗 LinkedIn</a>
+              <?php foreach (social_links() as $id => $s): ?>
+                <a href="<?= e($s['url']) ?>" target="_blank" rel="noopener" class="soc-btn">
+                  <?= social_icon_svg($id, 15) ?> <?= e($s['label']) ?>
+                </a>
+              <?php endforeach; ?>
             </div>
           </div>
 
@@ -386,7 +396,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['fname'])) {
                   </div>
                 <?php endif; ?>
 
-                <form method="POST" action="contact.php">
+                <form method="POST" action="/contact">
                   <div class="fr">
                     <div class="fg">
                       <label class="fl" for="fname">First Name *</label>

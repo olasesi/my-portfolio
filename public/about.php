@@ -1,3 +1,22 @@
+<?php
+require_once __DIR__ . '/../config.php';
+require_once __DIR__ . '/../includes/db.php';
+require_once __DIR__ . '/../includes/helpers.php';
+require_once __DIR__ . '/../includes/settings.php';
+
+$aboutName   = get_setting('about_name', 'Ahmed Olusesi');
+$aboutTitle  = get_setting('about_title', 'Full-Stack Software Developer');
+$aboutEduc   = get_setting('about_education', 'B.Sc. Electronic & Electrical Eng.');
+$aboutExp    = get_setting('about_experience', '15+ years professional experience');
+$aboutRemote = get_setting('about_remote', 'Open to remote — worldwide');
+$aboutAvatar = get_setting('about_avatar');
+$bios = array_filter([
+    get_setting('about_bio_1'),
+    get_setting('about_bio_2'),
+    get_setting('about_bio_3'),
+    get_setting('about_bio_4'),
+]);
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -15,7 +34,7 @@
   gtag('config', 'G-FD24VJ5LY0');
 </script>
   <title>About — Ahmed Olusesi</title>
-  <meta name="description" content="Ahmed Olusesi — 6+ years building full-stack web and mobile products in Lagos. Background in React, Vue, Node.js, PHP/Laravel, Python, React Native, Docker, AWS." />
+  <meta name="description" content="<?= e(get_setting('about_bio_1', 'Ahmed Olusesi — full-stack web and mobile developer in Lagos.')) ?>" />
   <link rel="stylesheet" href="./assets/styles/style.css" />
   <style>
 
@@ -249,41 +268,48 @@
 
           <!-- Sticky profile card -->
           <div class="about-card reveal">
-            <div class="about-avatar">AO</div>
+            <div class="about-avatar">
+              <?php if ($aboutAvatar): ?>
+                <img src="<?= UPLOAD_URL ?>/<?= e($aboutAvatar) ?>" alt="<?= e($aboutName) ?>" style="width:100%;height:100%;object-fit:cover;" />
+              <?php else: ?>
+                <?= strtoupper(substr($aboutName, 0, 2)) ?>
+              <?php endif; ?>
+            </div>
             <div class="about-card-body">
-              <div class="about-name">Ahmed Olusesi</div>
-              <div class="about-title-tag">Full-Stack Software Developer</div>
+              <div class="about-name"><?= e($aboutName) ?></div>
+              <div class="about-title-tag"><?= e($aboutTitle) ?></div>
               <div class="about-meta">
                 <div class="about-meta-row">
                   <span class="about-meta-icon">📍</span>
-                  Ikeja, Lagos — Nigeria
+                  <?= e(get_setting('contact_city', 'Ikeja, Lagos — Nigeria')) ?>
                 </div>
                 <div class="about-meta-row">
                   <span class="about-meta-icon">🎓</span>
-                  B.Sc. Electronic &amp; Electrical Eng.
+                  <?= e($aboutEduc) ?>
                 </div>
                 <div class="about-meta-row">
                   <span class="about-meta-icon">💼</span>
-                  6+ years professional experience
+                  <?= e($aboutExp) ?>
                 </div>
                 <div class="about-meta-row">
                   <span class="about-meta-icon">🌍</span>
-                  Open to remote — worldwide
+                  <?= e($aboutRemote) ?>
                 </div>
               </div>
               <div class="about-avail">
                 <div class="avail-dot"></div>
-                Available for new projects
+                <?= e(get_setting('availability_text', 'Available for new projects')) ?>
               </div>
               <div class="about-social">
-                <a href="https://linkedin.com/in/ahmedolusesi" target="_blank" rel="noopener" class="social-btn">
-                  <span class="social-btn-icon">🔗</span> LinkedIn
-                </a>
-                <a href="https://github.com/olasesi" target="_blank" rel="noopener" class="social-btn">
-                  <span class="social-btn-icon">⌥</span> GitHub — olasesi
-                </a>
-                <a href="mailto:olusesia@gmail.com" class="social-btn">
-                  <span class="social-btn-icon">✉</span> olusesia@gmail.com
+                <?php foreach (social_links() as $id => $s): ?>
+                  <a href="<?= e($s['url']) ?>" target="_blank" rel="noopener" class="social-btn">
+                    <span class="social-btn-icon" style="display:inline-flex;"><?= social_icon_svg($id, 16) ?></span> <?= e($s['label']) ?>
+                  </a>
+                <?php endforeach; ?>
+                <a href="mailto:<?= e(get_setting('contact_email', 'hello@ahmed-olusesi.com')) ?>" class="social-btn">
+                  <span class="social-btn-icon" style="display:inline-flex;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                  </span> <?= e(get_setting('contact_email', 'hello@ahmed-olusesi.com')) ?>
                 </a>
               </div>
             </div>
@@ -295,36 +321,11 @@
             <h1 class="display-lg reveal reveal-d1" style="margin-bottom:2rem;">
               Developer.<br /><span class="teal">Problem solver.</span>
             </h1>
-            <p class="about-bio reveal reveal-d2">
-              I'm Ahmed — a full-stack software developer based in Lagos who has
-              been shipping production software since 2018. I started out writing
-              <strong>PHP and jQuery</strong>, and over six years I've grown into
-              a developer who thinks in systems: how the frontend talks to the
-              API, how the API protects the database, how the whole thing gets
-              deployed without breaking in the middle of the night.
-            </p>
-            <p class="about-bio reveal reveal-d2">
-              Today I build across the full stack — <strong>React, Vue, Next.js,
-              React Native</strong> on the frontend; <strong>Laravel, Node.js,
-              Django</strong> on the backend; <strong>Docker, Kubernetes, AWS</strong>
-              in infrastructure. I care about clean architecture, readable
-              codebases, and user experiences that feel effortless even when
-              there's a lot happening under the hood.
-            </p>
-            <p class="about-bio reveal reveal-d2">
-              My engineering philosophy is simple: <strong>build it properly the
-              first time.</strong> That means security you don't have to bolt on
-              later, performance you don't have to apologise for, and code the
-              next developer can actually read. I don't hand off half-finished
-              work — if I've built it, I've thought about how it behaves in
-              production.
-            </p>
-            <p class="about-bio reveal reveal-d2">
-              Outside of code, I stay close to the craft — following what's
-              happening in the JavaScript and PHP ecosystems, experimenting with
-              new tooling, and occasionally helping other developers get past
-              blockers. Good software is a team sport, and I take that seriously.
-            </p>
+            <?php foreach ($bios as $i => $bio): ?>
+              <p class="about-bio reveal reveal-d2">
+                <?= nl2br(e($bio)) ?>
+              </p>
+            <?php endforeach; ?>
           </div>
 
         </div>

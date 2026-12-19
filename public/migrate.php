@@ -128,7 +128,7 @@ foreach ($statements as $sql) {
             </div>
         <?php endforeach; ?>
         <div class="done">
-            Migration complete. <a href="<?= ADMIN_URL ?>/posts/create.php">→ Create a post</a>
+            Migration complete. <a href="<?= ADMIN_URL ?>">→ Open Admin</a>
         </div>
     </div>
 </body>

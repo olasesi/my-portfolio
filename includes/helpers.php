@@ -58,8 +58,15 @@ function delete_upload(?string $filename): void {
     }
 }
 
+// ── Strip HTML tags from plain-text fields ──────────────────
+function clean_text(?string $str): string {
+    if ($str === null) return '';
+    return strip_tags(trim($str));
+}
+
 // ── Safe HTML output ─────────────────────────────────────────
-function e(string $str): string {
+function e(?string $str): string {
+    if ($str === null) return '';
     return htmlspecialchars($str, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 

@@ -186,6 +186,21 @@ footer { background: #040A12; border-top: 1px solid var(--border); position: rel
 .footer-bottom p { font-size: 0.75rem; color: var(--slate); }
 .footer-logo { font-weight: 800; font-size: 0.95rem; color: var(--white); text-decoration: none; display: flex; align-items: center; gap: 8px; font-family: var(--body); }
 
+/* ── FOOTER SOCIALS ── */
+.footer-socials { display: flex; align-items: center; gap: 0.5rem; margin-top: 1.5rem; }
+.footer-social-link {
+  width: 38px; height: 38px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--slate-light);
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border-light);
+  transition: all var(--transition);
+}
+.footer-social-link:hover {
+  color: var(--navy); background: var(--teal); border-color: var(--teal);
+  transform: translateY(-2px);
+}
+
 /* ── REVEAL ── */
 .reveal { opacity: 0; transform: translateY(22px); transition: opacity 0.7s ease, transform 0.7s ease; }
 .reveal.in { opacity: 1; transform: translateY(0); }

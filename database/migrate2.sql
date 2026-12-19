@@ -1,6 +1,6 @@
 -- Migration 2: messages, projects tables
 
-USE `ahmed_blog`;
+USE `efgvferg_ahmed_olusesi`;
 
 -- ── Contact Messages ────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS `messages` (

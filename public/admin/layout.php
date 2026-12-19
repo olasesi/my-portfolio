@@ -8,7 +8,7 @@ function layout_head(string $title = 'Dashboard'): void { ?>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title><?= htmlspecialchars($title) ?> — Blog Admin</title>
+  <title><?= htmlspecialchars($title) ?> — Admin</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -190,9 +190,8 @@ function layout_head(string $title = 'Dashboard'): void { ?>
 
 <!-- SIDEBAR -->
 <?php
-$uri = $_SERVER['PHP_SELF'];
 function sb_active(string $path): string {
-    global $uri;
+    $uri = $_SERVER['PHP_SELF'] ?? '';
     return str_contains($uri, $path) ? 'active' : '';
 }
 ?>
@@ -201,31 +200,22 @@ function sb_active(string $path): string {
 </button>
 <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
 <aside class="sidebar" id="sidebar">
-  <a class="sb-logo" href="<?= ADMIN_URL ?>">Ahmed<span>.</span>Blog</a>
+  <a class="sb-logo" href="<?= ADMIN_URL ?>">Ahmed<span>.</span>Olusesi</a>
 
-  <div class="sb-section">Content</div>
+  <div class="sb-section">Website</div>
   <a class="sb-link <?= sb_active('/admin/index') ?>" href="<?= ADMIN_URL ?>/index.php">
     <span class="sb-icon">📊</span> Dashboard
   </a>
-  <a class="sb-link <?= sb_active('/posts/') ?>" href="<?= ADMIN_URL ?>/posts/index.php">
-    <span class="sb-icon">📝</span> Posts
-  </a>
-  <a class="sb-link <?= sb_active('/categories/') ?>" href="<?= ADMIN_URL ?>/categories/index.php">
-    <span class="sb-icon">🏷️</span> Categories
-  </a>
-  <a class="sb-link <?= sb_active('/tags/') ?>" href="<?= ADMIN_URL ?>/tags/index.php">
-    <span class="sb-icon">🔖</span> Tags
-  </a>
-
-  <div class="sb-section">Website</div>
   <a class="sb-link <?= sb_active('/messages/') ?>" href="<?= ADMIN_URL ?>/messages/index.php">
     <span class="sb-icon">📬</span> Messages
   </a>
   <a class="sb-link <?= sb_active('/projects/') ?>" href="<?= ADMIN_URL ?>/projects/index.php">
     <span class="sb-icon">💼</span> Projects
   </a>
-  <a class="sb-link <?= sb_active('/subscribers/') ?>" href="<?= ADMIN_URL ?>/subscribers/index.php">
-    <span class="sb-icon">✉️</span> Subscribers
+
+  <div class="sb-section">Settings</div>
+  <a class="sb-link <?= sb_active('/settings/') ?>" href="<?= ADMIN_URL ?>/settings/index.php">
+    <span class="sb-icon">⚙️</span> Site Settings
   </a>
 
   <div class="sb-section">Site</div>
@@ -242,9 +232,8 @@ function sb_active(string $path): string {
 </aside>
 
 <div class="main">
-<?php } // end layout_head ?>
+<?php } // end layout_head
 
-<?php
 function layout_foot(): void { ?>
 </div><!-- /main -->
 <script>
@@ -261,4 +250,4 @@ function closeSidebar() {
 </script>
 </body>
 </html>
-<?php } // end layout_foot ?>
+<?php } // end layout_foot

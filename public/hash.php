@@ -48,7 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <div style="margin-top:1.5rem;">
                 <div class="result-label" style="color:#7A91AA;">SQL to update admin password</div>
                 <div class="hash" style="font-size:0.72rem;color:#7A91AA;background:rgba(255,255,255,0.03);padding:0.75rem;border-radius:6px;border:1px solid rgba(255,255,255,0.06);">
-                    UPDATE admins SET password = '<?= htmlspecialchars($hash) ?>' WHERE email = 'admin@ahmed-olusesi.com';
+                    UPDATE admins SET password = '<?= htmlspecialchars($hash) ?>' WHERE email = 'hello@ahmed-olusesi.com';
                 </div>
             </div>
         <?php endif; ?>

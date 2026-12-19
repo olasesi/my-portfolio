@@ -30,6 +30,7 @@ layout_head($page_title);
 </div>
 
 <div class="content">
+  <?php render_flash(); ?>
   <?php if (empty($projects)): ?>
     <div class="empty">
       <div class="empty-icon">📁</div>
@@ -64,6 +65,7 @@ layout_head($page_title);
                   <div class="actions">
                     <a href="edit.php?id=<?= $p['id'] ?>" class="act-btn">Edit</a>
                     <form method="POST" action="delete.php" class="confirm-form" onsubmit="return confirm('Delete this project?')">
+                      <input type="hidden" name="csrf_token" value="<?= csrf_token() ?>">
                       <input type="hidden" name="id" value="<?= $p['id'] ?>">
                       <button type="submit" class="act-btn act-btn-danger">Delete</button>
                     </form>

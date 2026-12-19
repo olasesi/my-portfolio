@@ -11,15 +11,31 @@ RewriteBase /
 # ── 1. Block sensitive project files ─────────────────────
 RewriteRule ^(composer\.(json|lock)|\.env.*|vendor(/.*)?|src(/.*)?)$ - [F,L]
 
-# ── 2. Already inside public/ — stop, prevent loop ───────
+# ── 2. Blog subdomain — bypass the public/ funnel ────────
+# blog.ahmed-olusesi.com is served from the /blog folder (its own docroot),
+# so it must NOT be rewritten into public/.
+RewriteCond %{HTTP_HOST} ^blog\. [NC]
+RewriteRule ^ - [L]
+
+# ── 3. Already inside public/ — stop, prevent loop ───────
 RewriteCond %{REQUEST_URI} ^/public/ [NC]
 RewriteRule ^ - [L]
 
-# ── 3. Forward everything else into public/ ──────────────
+# ── 4. Legacy .php URLs → clean URLs (301) ───────────────
+RewriteRule ^index\.php$ / [R=301,L]
+RewriteRule ^(about|portfolio|contact|blog)\.php$ /$1 [R=301,L]
+
+# ── 5. Clean URLs → public/<page>.php ────────────────────
+# Maps /about, /portfolio, /contact, /blog to their .php files.
+# A literal list (not %{DOCUMENT_ROOT}) so it works on any host.
+RewriteRule ^(about|portfolio|contact|blog)/?$ public/$1.php [L]
+
+# ── 6. Forward everything else into public/ ──────────────
 RewriteRule ^(.*)$ public/$1 [L]
+
 # php -- BEGIN cPanel-generated handler, do not edit
-# Set the “ea-php83” package as the default “PHP” programming language.
+# Set the “ea-php85” package as the default “PHP” programming language.
 <IfModule mime_module>
-  AddHandler application/x-httpd-ea-php83 .php .php8 .phtml
+  AddHandler application/x-httpd-ea-php85 .php .php8 .phtml
 </IfModule>
 # php -- END cPanel-generated handler, do not edit

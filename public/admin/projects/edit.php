@@ -15,6 +15,8 @@ $project = $project->fetch();
 if (!$project) { header('Location: ' . ADMIN_URL . '/projects/index.php'); exit; }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    verify_csrf();
+
     $title           = trim($_POST['title'] ?? '');
     $category        = trim($_POST['category'] ?? '');
     $description     = trim($_POST['description'] ?? '');
@@ -22,31 +24,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $solution        = trim($_POST['solution'] ?? '');
     $tech_stack      = trim($_POST['tech_stack'] ?? '');
     $metrics         = trim($_POST['metrics'] ?? '');
-    $live_url        = trim($_POST['live_url'] ?? '');
+    $live_url        = filter_var(trim($_POST['live_url'] ?? ''), FILTER_SANITIZE_URL);
     $featured        = isset($_POST['featured']) ? 1 : 0;
     $sort_order      = (int)($_POST['sort_order'] ?? 0);
     $status          = $_POST['status'] ?? 'draft';
-    $meta_title      = trim($_POST['meta_title'] ?? '');
-    $meta_description = trim($_POST['meta_description'] ?? '');
+    $meta_title      = clean_text($_POST['meta_title'] ?? '');
+    $meta_description = clean_text($_POST['meta_description'] ?? '');
 
     if (!$title) $errors[] = 'Title is required.';
     if ($status !== 'published') $status = 'draft';
 
     if (empty($errors)) {
-        // Handle image upload
         $image = $project['image'];
         if (!empty($_FILES['image']['tmp_name'])) {
-            $image = upload_image($_FILES['image'], 'projects');
+            try {
+                $old_image = $project['image'];
+                $image = handle_upload('image');
+                if ($old_image) delete_upload($old_image);
+            } catch (RuntimeException $ex) {
+                $errors[] = $ex->getMessage();
+            }
         }
 
-        $pdo->prepare("
-            UPDATE projects SET title=?, category=?, description=?, challenge=?, solution=?,
-            tech_stack=?, metrics=?, image=?, live_url=?, featured=?, sort_order=?, status=?,
-            meta_title=?, meta_description=? WHERE id=?
-        ")->execute([$title, $category, $description, $challenge, $solution, $tech_stack, $metrics, $image, $live_url ?: null, $featured, $sort_order, $status, $meta_title, $meta_description, $id]);
+        if (empty($errors)) {
+            $pdo->prepare("
+                UPDATE projects SET title=?, category=?, description=?, challenge=?, solution=?,
+                tech_stack=?, metrics=?, image=?, live_url=?, featured=?, sort_order=?, status=?,
+                meta_title=?, meta_description=? WHERE id=?
+            ")->execute([$title, $category, $description, $challenge, $solution, $tech_stack, $metrics, $image, $live_url ?: null, $featured, $sort_order, $status, $meta_title, $meta_description, $id]);
 
-        header('Location: ' . ADMIN_URL . '/projects/index.php');
-        exit;
+            flash('success', 'Project updated.');
+            header('Location: ' . ADMIN_URL . '/projects/index.php');
+            exit;
+        }
     }
 }
 
@@ -63,6 +73,7 @@ layout_head($page_title);
 </div>
 
 <div class="content">
+  <?php render_flash(); ?>
   <?php if ($errors): ?>
     <div style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);border-radius:8px;padding:1rem;margin-bottom:1.5rem;">
       <?php foreach ($errors as $e): ?>
@@ -72,6 +83,7 @@ layout_head($page_title);
   <?php endif; ?>
 
   <form method="POST" enctype="multipart/form-data">
+    <?= csrf_field() ?>
     <div class="card">
       <div class="card-header"><div class="card-title">Project Details</div></div>
       <div class="card-body">

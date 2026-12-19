@@ -35,7 +35,7 @@ if ( $_SERVER[ 'REQUEST_METHOD' ] === 'POST' ) {
 <head>
 <meta charset = 'UTF-8' />
 <meta name = 'viewport' content = 'width=device-width, initial-scale=1.0' />
-<title>Admin Login — Ahmed Olusesi Blog</title>
+<title>Admin Login — Ahmed Olusesi</title>
 <style>
 * {
     box-sizing:border-box;
@@ -136,7 +136,7 @@ if ( $_SERVER[ 'REQUEST_METHOD' ] === 'POST' ) {
     </head>
     <body>
     <div class = 'card'>
-    <div class = 'logo'>Ahmed<span>.</span>Blog</div>
+    <div class = 'logo'>Ahmed<span>.</span>Olusesi</div>
     <div class = 'sub'>Admin panel — sign in to continue.</div>
     <?php if ( $error ): ?>
     <div class = 'error'><?= e($error) ?></div>
@@ -149,7 +149,7 @@ if ( $_SERVER[ 'REQUEST_METHOD' ] === 'POST' ) {
     <input type = 'password' name = 'password' required />
     <button type = 'submit' class = 'btn'>Sign In →</button>
     </form>
-    <a class = 'back' href = '<?= SITE_URL ?>'>← Back to blog</a>
+    <a class = 'back' href = '<?= SITE_URL ?>'>← Back to website</a>
     </div>
     </body>
     </html>
