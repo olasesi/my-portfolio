@@ -8,12 +8,13 @@ require_login();
 
 $pdo = db();
 ensure_message_spam_columns($pdo);
+$hasSpamCols = messages_has_spam_columns($pdo);
 
 // Handle mark spam/real actions
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'], $_POST['id'])) {
     $id = (int)$_POST['id'];
     $action = $_POST['action'];
-    if ($id > 0 && in_array($action, ['mark_spam', 'mark_real'], true)) {
+    if ($id > 0 && in_array($action, ['mark_spam', 'mark_real'], true) && $hasSpamCols) {
         $isSpam = $action === 'mark_spam' ? 1 : 0;
         $pdo->prepare("UPDATE messages SET is_spam = ?, spam_reason = CASE WHEN ? = 1 THEN COALESCE(spam_reason, 'manually_marked_spam') ELSE COALESCE(spam_reason, 'manually_marked_real') END WHERE id = ?")
             ->execute([$isSpam, $isSpam, $id]);
@@ -36,20 +37,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'], $_POST['id'
     exit;
 }
 
-$filter = $_GET['filter'] ?? 'real';
-if (!in_array($filter, ['real', 'spam', 'all', 'unread'], true)) $filter = 'real';
+$filter = $_GET['filter'] ?? ($hasSpamCols ? 'real' : 'all');
+if (!in_array($filter, ['real', 'spam', 'all', 'unread'], true)) $filter = $hasSpamCols ? 'real' : 'all';
 $page = max(1, (int)($_GET['page'] ?? 1));
 $perPage = 20;
 $offset = ($page - 1) * $perPage;
 
 $where = '1=1';
 $params = [];
-if ($filter === 'real') {
-    $where = '(is_spam = 0 OR is_spam IS NULL)';
-} elseif ($filter === 'spam') {
-    $where = 'is_spam = 1';
-} elseif ($filter === 'unread') {
-    $where = '(is_spam = 0 OR is_spam IS NULL) AND is_read = 0';
+if ($hasSpamCols) {
+    if ($filter === 'real') {
+        $where = '(is_spam = 0 OR is_spam IS NULL)';
+    } elseif ($filter === 'spam') {
+        $where = 'is_spam = 1';
+    } elseif ($filter === 'unread') {
+        $where = '(is_spam = 0 OR is_spam IS NULL) AND is_read = 0';
+    }
+} else {
+    // No spam columns yet: show all messages in inbox view.
+    if ($filter === 'spam') $filter = 'all';
+    if ($filter === 'real' || $filter === 'unread') {
+        $where = $filter === 'unread' ? 'is_read = 0' : '1=1';
+    }
 }
 
 $countStmt = $pdo->prepare("SELECT COUNT(*) FROM messages WHERE $where");
@@ -63,10 +72,16 @@ $stmt->bindValue(2, $offset, PDO::PARAM_INT);
 $stmt->execute();
 $messages = $stmt->fetchAll();
 
-$realCount = (int)$pdo->query("SELECT COUNT(*) FROM messages WHERE (is_spam = 0 OR is_spam IS NULL)")->fetchColumn();
-$spamCount = (int)$pdo->query("SELECT COUNT(*) FROM messages WHERE is_spam = 1")->fetchColumn();
-$unreadRealCount = (int)$pdo->query("SELECT COUNT(*) FROM messages WHERE (is_spam = 0 OR is_spam IS NULL) AND is_read = 0")->fetchColumn();
 $allCount = (int)$pdo->query("SELECT COUNT(*) FROM messages")->fetchColumn();
+if ($hasSpamCols) {
+    $realCount = (int)$pdo->query("SELECT COUNT(*) FROM messages WHERE (is_spam = 0 OR is_spam IS NULL)")->fetchColumn();
+    $spamCount = (int)$pdo->query("SELECT COUNT(*) FROM messages WHERE is_spam = 1")->fetchColumn();
+    $unreadRealCount = (int)$pdo->query("SELECT COUNT(*) FROM messages WHERE (is_spam = 0 OR is_spam IS NULL) AND is_read = 0")->fetchColumn();
+} else {
+    $realCount = $allCount;
+    $spamCount = 0;
+    $unreadRealCount = (int)$pdo->query("SELECT COUNT(*) FROM messages WHERE is_read = 0")->fetchColumn();
+}
 
 $page_title = 'Messages';
 require_once __DIR__ . '/../layout.php';
@@ -100,6 +115,9 @@ layout_head($page_title);
     <div class="card-body" style="padding:1rem 1.25rem;">
       <div style="font-size:0.82rem;color:var(--slate);line-height:1.7;">
         <strong style="color:var(--slatel);">Spam protection:</strong> New contact form messages are auto-classified. Real messages trigger an email notification to <strong style="color:var(--slatel);"><?= e(defined('SMTP_FROM') ? SMTP_FROM : 'your inbox') ?></strong>. Spam is stored here for review (not emailed).
+        <?php if (!$hasSpamCols): ?>
+          <br><strong style="color:#FCA5A5;">Note:</strong> Spam columns are not available in the live <code>messages</code> table yet (DB user may not have ALTER permission). Messages will still be saved and shown, but spam filtering/labels will fully activate after the DB schema is updated.
+        <?php endif; ?>
         <br>Optional job/cron (recommended as backup): <code style="color:var(--teal);">php <?= e(str_replace('\\','/', realpath(__DIR__ . '/../../notify-real-messages.php') ?: (dirname(__DIR__,2) . '/notify-real-messages.php'))) ?></code>
         or call <code style="color:var(--teal);">/notify-real-messages.php?secret=YOUR_CRON_SECRET</code>
       </div>
@@ -158,11 +176,13 @@ layout_head($page_title);
                 <td>
                   <div class="actions" style="flex-wrap:wrap;">
                     <a href="?<?= e(http_build_query(array_merge($_GET, ['view' => $m['id']]))) ?>" class="act-btn">View</a>
+                    <?php if ($hasSpamCols): ?>
                     <form method="POST" action="?<?= e(http_build_query($_GET)) ?>" style="display:inline;">
                       <input type="hidden" name="id" value="<?= (int)$m['id'] ?>">
                       <input type="hidden" name="action" value="<?= $isSpam ? 'mark_real' : 'mark_spam' ?>">
                       <button type="submit" class="act-btn"><?= $isSpam ? 'Mark Real' : 'Mark Spam' ?></button>
                     </form>
+                    <?php endif; ?>
                     <form method="POST" action="delete.php" class="confirm-form" onsubmit="return confirm('Delete this message?')">
                       <input type="hidden" name="id" value="<?= (int)$m['id'] ?>">
                       <button type="submit" class="act-btn act-btn-danger">Delete</button>
@@ -226,11 +246,13 @@ if (isset($_GET['view'])) {
     echo '</div>';
     echo '<div style="margin-top:1.5rem;display:flex;gap:0.75rem;flex-wrap:wrap;">';
     echo '<a href="mailto:' . e($msg['email']) . '?subject=Re: ' . rawurlencode($msg['subject'] ?: 'Your message') . '" style="padding:0.6rem 1.25rem;background:var(--teal);color:var(--navy);border:none;border-radius:7px;font-size:0.82rem;font-weight:700;text-decoration:none;">Reply via Email</a>';
-    echo '<form method="POST" action="?' . e(http_build_query($closeQs)) . '" style="display:inline;">';
-    echo '<input type="hidden" name="id" value="' . (int)$msg['id'] . '">';
-    echo '<input type="hidden" name="action" value="' . ($isSpamMsg ? 'mark_real' : 'mark_spam') . '">';
-    echo '<button type="submit" style="padding:0.6rem 1.25rem;background:transparent;border:1px solid var(--borderl);color:var(--slatel);border-radius:7px;font-size:0.82rem;font-weight:600;cursor:pointer;">' . ($isSpamMsg ? 'Mark as Real' : 'Mark as Spam') . '</button>';
-    echo '</form>';
+    if ($hasSpamCols) {
+      echo '<form method="POST" action="?' . e(http_build_query($closeQs)) . '" style="display:inline;">';
+      echo '<input type="hidden" name="id" value="' . (int)$msg['id'] . '">';
+      echo '<input type="hidden" name="action" value="' . ($isSpamMsg ? 'mark_real' : 'mark_spam') . '">';
+      echo '<button type="submit" style="padding:0.6rem 1.25rem;background:transparent;border:1px solid var(--borderl);color:var(--slatel);border-radius:7px;font-size:0.82rem;font-weight:600;cursor:pointer;">' . ($isSpamMsg ? 'Mark as Real' : 'Mark as Spam') . '</button>';
+      echo '</form>';
+    }
     echo '<a href="' . e($closeUrl) . '" style="padding:0.6rem 1.25rem;background:transparent;border:1px solid var(--borderl);color:var(--slatel);border-radius:7px;font-size:0.82rem;font-weight:600;text-decoration:none;">Close</a>';
     echo '</div>';
     echo '</div></div>';

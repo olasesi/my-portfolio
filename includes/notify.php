@@ -112,18 +112,28 @@ function send_real_contact_notification(array $message, PDO $pdo): array {
         return ['ok' => true, 'error' => null];
     } catch (Throwable $e) {
         $err = $e instanceof MailException ? $mail->ErrorInfo : $e->getMessage();
+        $ctx = 'host=' . (defined('SMTP_HOST') ? SMTP_HOST : '') .
+               ' port=' . (defined('SMTP_PORT') ? (string)SMTP_PORT : '') .
+               ' enc=' . (defined('SMTP_ENCRYPTION') ? (string)SMTP_ENCRYPTION : '') .
+               ' user=' . (defined('SMTP_USERNAME') ? SMTP_USERNAME : '');
+        $fullErr = (string)$err . ' [' . $ctx . ']';
         if ($id > 0) {
             try {
-                $pdo->prepare("UPDATE messages SET notification_error = ? WHERE id = ?")->execute([substr((string)$err, 0, 500), $id]);
+                $pdo->prepare("UPDATE messages SET notification_error = ? WHERE id = ?")->execute([substr($fullErr, 0, 500), $id]);
             } catch (Throwable $e2) {}
         }
-        return ['ok' => false, 'error' => (string)$err];
+        return ['ok' => false, 'error' => $fullErr];
     }
 }
 
 function notify_pending_real_messages(PDO $pdo, int $limit = 20): array {
     $stats = ['checked' => 0, 'sent' => 0, 'failed' => 0];
     try {
+        $hasSpamCols = function_exists('messages_has_spam_columns') ? messages_has_spam_columns($pdo) : true;
+        if (!$hasSpamCols) {
+            // Without spam/notification columns we can't safely track what was already notified.
+            return $stats + ['skipped' => true, 'reason' => 'messages table missing spam/notification columns'];
+        }
         $stmt = $pdo->prepare("SELECT * FROM messages WHERE (is_spam = 0 OR is_spam IS NULL) AND notified_at IS NULL ORDER BY created_at ASC LIMIT ?");
         $stmt->bindValue(1, $limit, PDO::PARAM_INT);
         $stmt->execute();

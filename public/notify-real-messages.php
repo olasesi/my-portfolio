@@ -25,6 +25,11 @@ try {
     ensure_message_spam_columns($pdo);
     $limit = isset($_GET['limit']) ? max(1, min(100, (int)$_GET['limit'])) : 20;
     $result = notify_pending_real_messages($pdo, $limit);
+    if (isset($result['error'])) {
+        http_response_code(500);
+        echo json_encode(['ok' => false] + $result);
+        exit;
+    }
     echo json_encode(['ok' => true] + $result);
 } catch (Throwable $e) {
     http_response_code(500);

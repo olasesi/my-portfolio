@@ -165,6 +165,18 @@ function spam_reasons_to_text(array $reasons): string {
     return $text;
 }
 
+function messages_has_spam_columns(PDO $pdo): bool {
+    static $has = null;
+    if ($has !== null) return $has;
+    try {
+        $stmt = $pdo->query("SHOW COLUMNS FROM messages LIKE 'is_spam'");
+        $has = (bool)$stmt->fetch(PDO::FETCH_ASSOC);
+    } catch (Throwable $e) {
+        $has = false;
+    }
+    return $has;
+}
+
 function ensure_message_spam_columns(PDO $pdo): void {
     static $done = false;
     if ($done) return;
@@ -175,7 +187,8 @@ function ensure_message_spam_columns(PDO $pdo): void {
             $cols[strtolower((string)$row['Field'])] = true;
         }
     } catch (Throwable $e) {
-        return; // table may not exist yet
+        $done = true; // don't keep retrying on broken schema checks
+        return;
     }
 
     $alters = [];
@@ -189,17 +202,36 @@ function ensure_message_spam_columns(PDO $pdo): void {
 
     $addedNotifiedAt = empty($cols['notified_at']);
     if ($alters) {
-        $pdo->exec("ALTER TABLE messages " . implode(', ', $alters));
+        try {
+            $pdo->exec("ALTER TABLE messages " . implode(', ', $alters));
+            // Refresh column map after successful ALTER
+            try {
+                $stmt = $pdo->query("SHOW COLUMNS FROM messages");
+                $cols = [];
+                foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
+                    $cols[strtolower((string)$row['Field'])] = true;
+                }
+            } catch (Throwable $e) {}
+        } catch (Throwable $e) {
+            // Shared hosts may deny ALTER privileges; continue without schema upgrade.
+            error_log('ensure_message_spam_columns ALTER failed: ' . $e->getMessage());
+            $done = true;
+            return;
+        }
     }
 
     // Avoid sending email notifications for old backlog when upgrading an existing site.
-    if ($addedNotifiedAt) {
+    if ($addedNotifiedAt && !empty($cols['notified_at'])) {
         try { $pdo->exec("UPDATE messages SET notified_at = NOW() WHERE notified_at IS NULL"); } catch (Throwable $e) {}
     }
 
     // Helpful indexes (ignore if exists)
-    try { $pdo->exec("CREATE INDEX idx_messages_spam_created ON messages (is_spam, created_at)"); } catch (Throwable $e) {}
-    try { $pdo->exec("CREATE INDEX idx_messages_notified ON messages (notified_at)"); } catch (Throwable $e) {}
+    if (!empty($cols['is_spam'])) {
+        try { $pdo->exec("CREATE INDEX idx_messages_spam_created ON messages (is_spam, created_at)"); } catch (Throwable $e) {}
+    }
+    if (!empty($cols['notified_at'])) {
+        try { $pdo->exec("CREATE INDEX idx_messages_notified ON messages (notified_at)"); } catch (Throwable $e) {}
+    }
 
     $done = true;
 }

@@ -10,20 +10,33 @@ require_once __DIR__ . '/layout.php';
 
 $pdo = db();
 ensure_message_spam_columns($pdo);
+$hasSpamCols = messages_has_spam_columns($pdo);
 
 $totalMessages     = (int)$pdo->query('SELECT COUNT(*) FROM messages')->fetchColumn();
-$realMessages      = (int)$pdo->query("SELECT COUNT(*) FROM messages WHERE (is_spam = 0 OR is_spam IS NULL)")->fetchColumn();
-$spamMessages      = (int)$pdo->query("SELECT COUNT(*) FROM messages WHERE is_spam = 1")->fetchColumn();
-$unreadMessages    = (int)$pdo->query("SELECT COUNT(*) FROM messages WHERE (is_spam = 0 OR is_spam IS NULL) AND is_read = 0")->fetchColumn();
 $totalProjects     = (int)$pdo->query('SELECT COUNT(*) FROM projects')->fetchColumn();
 $publishedProjects = (int)$pdo->query("SELECT COUNT(*) FROM projects WHERE status='published'")->fetchColumn();
 
-$recentMessages = $pdo->query("
-    SELECT m.id, m.name, m.email, m.subject, m.is_read, m.is_spam, m.spam_score, m.created_at
-    FROM messages m
-    ORDER BY m.created_at DESC
-    LIMIT 8
-")->fetchAll();
+if ($hasSpamCols) {
+    $realMessages   = (int)$pdo->query("SELECT COUNT(*) FROM messages WHERE (is_spam = 0 OR is_spam IS NULL)")->fetchColumn();
+    $spamMessages   = (int)$pdo->query("SELECT COUNT(*) FROM messages WHERE is_spam = 1")->fetchColumn();
+    $unreadMessages = (int)$pdo->query("SELECT COUNT(*) FROM messages WHERE (is_spam = 0 OR is_spam IS NULL) AND is_read = 0")->fetchColumn();
+    $recentMessages = $pdo->query("
+        SELECT m.id, m.name, m.email, m.subject, m.is_read, m.is_spam, m.spam_score, m.created_at
+        FROM messages m
+        ORDER BY m.created_at DESC
+        LIMIT 8
+    ")->fetchAll();
+} else {
+    $realMessages   = $totalMessages;
+    $spamMessages   = 0;
+    $unreadMessages = (int)$pdo->query("SELECT COUNT(*) FROM messages WHERE is_read = 0")->fetchColumn();
+    $recentMessages = $pdo->query("
+        SELECT m.id, m.name, m.email, m.subject, m.is_read, 0 AS is_spam, 0 AS spam_score, m.created_at
+        FROM messages m
+        ORDER BY m.created_at DESC
+        LIMIT 8
+    ")->fetchAll();
+}
 
 layout_head('Dashboard');
 ?>

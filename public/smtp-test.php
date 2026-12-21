@@ -39,8 +39,11 @@ try {
     } elseif ($enc === 'tls' || $enc === 'starttls' || $port === 587) {
         $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
         if ($port <= 0) $port = 587;
+    } else {
+        $mail->SMTPSecure = $enc ?: PHPMailer::ENCRYPTION_STARTTLS;
+        if ($port <= 0) $port = 587;
     }
-    if ($port === 465) $mail->SMTPSecure = PHPMailer::ENCRYPTION_SMTPS;
+    if ($port === 465) $mail->SMTPSecure = PHPMailer::ENCRYPTION_SMTPS; // cPanel common case
     $mail->Port = $port;
     $mail->Timeout = 20;
     $mail->CharSet = 'UTF-8';
@@ -57,5 +60,6 @@ try {
     http_response_code(500);
     $err = $e instanceof MailException ? $mail->ErrorInfo : $e->getMessage();
     echo "ERROR: " . $err . "\n";
-    echo "Host=" . SMTP_HOST . "\nPort=" . (defined('SMTP_PORT')?SMTP_PORT:'') . "\nEncConfig=" . (defined('SMTP_ENCRYPTION')?SMTP_ENCRYPTION:'') . "\nUser=" . SMTP_USERNAME . "\nFrom=" . SMTP_FROM . "\n";
+    echo "Host=" . SMTP_HOST . "\nPort=" . (defined('SMTP_PORT')?SMTP_PORT:'') . "\nEncConfig=" . (defined('SMTP_ENCRYPTION')?SMTP_ENCRYPTION:'') . "\nResolvedEnc=" . (isset($mail) ? $mail->SMTPSecure : '') . "\nUser=" . SMTP_USERNAME . "\nFrom=" . SMTP_FROM . "\n";
+    echo "Hint: For cPanel use port 465 + ssl (recommended) OR port 587 + tls. Also confirm mailbox password and SMTP username.\n";
 }
