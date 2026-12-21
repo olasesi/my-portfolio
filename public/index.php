@@ -1,3 +1,46 @@
+<?php
+require_once __DIR__ . '/../config.php';
+require_once __DIR__ . '/../includes/db.php';
+require_once __DIR__ . '/../includes/helpers.php';
+
+$pdo = db();
+$homeProjects = $pdo->query("SELECT * FROM projects WHERE status = 'published' ORDER BY featured DESC, sort_order ASC, created_at DESC LIMIT 3")->fetchAll();
+$latest = $homeProjects[0] ?? null;
+
+function home_project_label(string $title): string {
+    $parts = preg_split('/\s+[\x{2014}\-]\s+/u', trim($title), 2);
+    $label = trim($parts[0] ?? $title);
+    $label = preg_replace('/[^A-Za-z0-9 ]+/', '', $label);
+    $label = trim($label);
+    if ($label === '') $label = 'PROJECT';
+    return strtoupper(function_exists('mb_substr') ? mb_substr($label, 0, 12) : substr($label, 0, 12));
+}
+function home_project_short(string $title): string {
+    $parts = preg_split('/\s+[\x{2014}\-]\s+/u', trim($title), 2);
+    return trim($parts[0] ?? $title);
+}
+function home_project_stack(array $project, int $limit = 5): array {
+    $items = array_filter(array_map('trim', explode(',', (string)($project['tech_stack'] ?? ''))));
+    return array_slice($items, 0, $limit);
+}
+function home_project_category_label(array $project): string {
+    $cats = array_filter(array_map('trim', explode(',', (string)($project['category'] ?? ''))));
+    if (!$cats) return 'Project';
+    $map = [
+        'fullstack' => 'Full-Stack',
+        'frontend' => 'Frontend',
+        'backend' => 'Backend / API',
+        'mobile' => 'Mobile',
+        'ecommerce' => 'E-Commerce',
+    ];
+    $out = [];
+    foreach ($cats as $c) {
+        $k = strtolower($c);
+        $out[] = $map[$k] ?? ucfirst($c);
+    }
+    return implode(' / ', $out);
+}
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -345,8 +388,8 @@
             <div class="hero-float hero-float-1">
               <div class="hf-icon">🚀</div>
               <div>
-                <div class="hf-label">Latest: NexaERP v2.0</div>
-                <div class="hf-sub">React · Laravel · Docker</div>
+                                <div class="hf-label">Latest: <?= e($latest ? home_project_short($latest['title']) : 'Nexi ERP') ?></div>
+                <div class="hf-sub"><?= e($latest ? implode(' / ', array_slice(home_project_stack($latest, 3), 0, 3)) : 'React / Laravel / Docker') ?></div>
               </div>
             </div>
             <div class="hero-main-card">
@@ -602,67 +645,53 @@
         </div>
         <div class="proj-grid">
 
-          <div class="proj-card reveal">
-            <div class="proj-visual pv-1">NEXAERP</div>
-            <div class="proj-body">
-              <div class="proj-chips">
-                <span class="chip">React</span><span class="chip">Laravel</span>
-                <span class="chip">MySQL</span><span class="chip">Docker</span>
-                <span class="chip">REST API</span>
+          <?php if (!empty($homeProjects)): ?>
+            <?php $p = $homeProjects[0]; $chips = home_project_stack($p, 5); ?>
+            <div class="proj-card reveal">
+              <div class="proj-visual pv-1"><?= e(home_project_label($p['title'])) ?></div>
+              <div class="proj-body">
+                <div class="proj-chips">
+                  <?php foreach ($chips as $chip): ?><span class="chip"><?= e($chip) ?></span><?php endforeach; ?>
+                </div>
+                <div class="proj-name"><?= e($p['title']) ?></div>
+                <p class="proj-desc"><?= e($p['description'] ?: truncate((string)($p['solution'] ?? $p['challenge'] ?? ''), 40)) ?></p>
               </div>
-              <div class="proj-name">NexaERP — Enterprise Resource Planning Platform</div>
-              <p class="proj-desc">
-                Multi-tenant ERP built for mid-size businesses covering inventory,
-                procurement, HR, payroll, and financial reporting. Five permission
-                levels, real-time dashboard, PDF report generation, and a full REST
-                API consumed by a React Native mobile companion. Deployed on AWS
-                via Docker with a Jenkins CI/CD pipeline.
-              </p>
+              <div class="proj-footer">
+                <span class="proj-year"><?= e(home_project_category_label($p)) ?></span>
+                <a href="<?= e($p['live_url'] ?: '/portfolio') ?>" class="proj-link" <?= !empty($p['live_url']) ? 'target="_blank" rel="noopener"' : '' ?>><?= !empty($p['live_url']) ? 'Live Site &rarr;' : 'Case Study &rarr;' ?></a>
+              </div>
             </div>
-            <div class="proj-footer">
-              <span class="proj-year">2024 · Full-Stack · Enterprise</span>
-              <a href="/portfolio" class="proj-link">Case Study →</a>
-            </div>
-          </div>
 
-          <div class="proj-grid-right">
-            <div class="proj-card reveal reveal-d1">
-              <div class="proj-visual pv-2 proj-visual-sm">PULSECRM</div>
-              <div class="proj-body proj-body-sm">
-                <div class="proj-chips">
-                  <span class="chip">Vue</span><span class="chip">Node.js</span>
-                  <span class="chip">MongoDB</span><span class="chip">GraphQL</span>
+            <div class="proj-grid-right">
+              <?php foreach (array_slice($homeProjects, 1, 2) as $i => $p): $chips = home_project_stack($p, 4); $pv = $i === 0 ? 'pv-2' : 'pv-3'; ?>
+                <div class="proj-card reveal <?= $i === 0 ? 'reveal-d1' : 'reveal-d2' ?>">
+                  <div class="proj-visual <?= $pv ?> proj-visual-sm"><?= e(home_project_label($p['title'])) ?></div>
+                  <div class="proj-body proj-body-sm">
+                    <div class="proj-chips">
+                      <?php foreach ($chips as $chip): ?><span class="chip"><?= e($chip) ?></span><?php endforeach; ?>
+                    </div>
+                    <div class="proj-name proj-name-sm"><?= e($p['title']) ?></div>
+                    <p class="proj-desc" style="font-size:0.78rem"><?= e(truncate((string)($p['description'] ?: $p['solution'] ?: $p['challenge'] ?: ''), 22)) ?></p>
+                  </div>
+                  <div class="proj-footer proj-footer-sm">
+                    <span class="proj-year"><?= e(home_project_category_label($p)) ?></span>
+                    <a href="<?= e($p['live_url'] ?: '/portfolio') ?>" class="proj-link" <?= !empty($p['live_url']) ? 'target="_blank" rel="noopener"' : '' ?>><?= !empty($p['live_url']) ? 'Live &rarr;' : 'View &rarr;' ?></a>
+                  </div>
                 </div>
-                <div class="proj-name proj-name-sm">PulseCRM — Sales &amp; Customer Platform</div>
-                <p class="proj-desc" style="font-size:0.78rem">
-                  Pipeline management, contact tracking, automated follow-up
-                  sequences, and analytics — in daily use by a 40-person sales team.
-                </p>
+              <?php endforeach; ?>
+            </div>
+          <?php else: ?>
+            <div class="proj-card reveal">
+              <div class="proj-body">
+                <div class="proj-name">Projects coming soon</div>
+                <p class="proj-desc">Published projects from the admin panel will appear here.</p>
               </div>
-              <div class="proj-footer proj-footer-sm">
-                <span class="proj-year">2023 · Full-Stack</span>
-                <a href="/portfolio" class="proj-link">View →</a>
+              <div class="proj-footer">
+                <span class="proj-year">Portfolio</span>
+                <a href="/portfolio" class="proj-link">Open Portfolio &rarr;</a>
               </div>
             </div>
-            <div class="proj-card reveal reveal-d2">
-              <div class="proj-visual pv-3 proj-visual-sm">TRACKR</div>
-              <div class="proj-body proj-body-sm">
-                <div class="proj-chips">
-                  <span class="chip">React Native</span><span class="chip">Expo</span>
-                  <span class="chip">Node.js</span><span class="chip">MySQL</span>
-                </div>
-                <div class="proj-name proj-name-sm">Trackr — Field Operations Mobile App</div>
-                <p class="proj-desc" style="font-size:0.78rem">
-                  iOS &amp; Android app for field team task management, GPS check-ins,
-                  and offline-first report submission synced on reconnect.
-                </p>
-              </div>
-              <div class="proj-footer proj-footer-sm">
-                <span class="proj-year">2023 · Mobile</span>
-                <a href="/portfolio" class="proj-link">View →</a>
-              </div>
-            </div>
-          </div>
+          <?php endif; ?>
 
         </div>
       </div>
