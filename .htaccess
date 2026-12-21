@@ -21,6 +21,10 @@ RewriteRule ^ - [L]
 RewriteCond %{REQUEST_URI} ^/public/ [NC]
 RewriteRule ^ - [L]
 
+# ── 3b. Normalize admin directory URLs (avoid /public/ exposure) ──
+RewriteRule ^admin$ /admin/ [R=301,L]
+RewriteRule ^admin/(messages|projects|settings)$ /admin/$1/ [R=301,L]
+
 # ── 4. Legacy .php URLs → clean URLs (301) ───────────────
 RewriteRule ^index\.php$ / [R=301,L]
 RewriteRule ^(about|portfolio|contact|blog)\.php$ /$1 [R=301,L]
