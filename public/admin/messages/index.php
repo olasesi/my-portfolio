@@ -3,19 +3,70 @@ require_once __DIR__ . '/../../../config.php';
 require_once __DIR__ . '/../../../includes/db.php';
 require_once __DIR__ . '/../../../includes/auth.php';
 require_once __DIR__ . '/../../../includes/helpers.php';
+require_once __DIR__ . '/../../../includes/spam.php';
 require_login();
 
 $pdo = db();
+ensure_message_spam_columns($pdo);
+
+// Handle mark spam/real actions
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'], $_POST['id'])) {
+    $id = (int)$_POST['id'];
+    $action = $_POST['action'];
+    if ($id > 0 && in_array($action, ['mark_spam', 'mark_real'], true)) {
+        $isSpam = $action === 'mark_spam' ? 1 : 0;
+        $pdo->prepare("UPDATE messages SET is_spam = ?, spam_reason = CASE WHEN ? = 1 THEN COALESCE(spam_reason, 'manually_marked_spam') ELSE COALESCE(spam_reason, 'manually_marked_real') END WHERE id = ?")
+            ->execute([$isSpam, $isSpam, $id]);
+
+        // If manually marked as real and never notified, send notification.
+        if ($action === 'mark_real') {
+            require_once __DIR__ . '/../../../includes/notify.php';
+            $stmtN = $pdo->prepare("SELECT * FROM messages WHERE id = ? LIMIT 1");
+            $stmtN->execute([$id]);
+            $msgN = $stmtN->fetch(PDO::FETCH_ASSOC);
+            if ($msgN && empty($msgN['notified_at'])) {
+                send_real_contact_notification($msgN, $pdo);
+            }
+        }
+    }
+    $qs = $_GET;
+    unset($qs['view']);
+    $loc = ADMIN_URL . '/messages/index.php' . ($qs ? ('?' . http_build_query($qs)) : '');
+    header('Location: ' . $loc);
+    exit;
+}
+
+$filter = $_GET['filter'] ?? 'real';
+if (!in_array($filter, ['real', 'spam', 'all', 'unread'], true)) $filter = 'real';
 $page = max(1, (int)($_GET['page'] ?? 1));
-$perPage = 15;
+$perPage = 20;
 $offset = ($page - 1) * $perPage;
 
-$total = $pdo->query("SELECT COUNT(*) FROM messages")->fetchColumn();
-$pages = max(1, ceil($total / $perPage));
+$where = '1=1';
+$params = [];
+if ($filter === 'real') {
+    $where = '(is_spam = 0 OR is_spam IS NULL)';
+} elseif ($filter === 'spam') {
+    $where = 'is_spam = 1';
+} elseif ($filter === 'unread') {
+    $where = '(is_spam = 0 OR is_spam IS NULL) AND is_read = 0';
+}
 
-$messages = $pdo->prepare("SELECT * FROM messages ORDER BY created_at DESC LIMIT ? OFFSET ?");
-$messages->execute([$perPage, $offset]);
-$messages = $messages->fetchAll();
+$countStmt = $pdo->prepare("SELECT COUNT(*) FROM messages WHERE $where");
+$countStmt->execute($params);
+$total = (int)$countStmt->fetchColumn();
+$pages = max(1, (int)ceil($total / $perPage));
+
+$stmt = $pdo->prepare("SELECT * FROM messages WHERE $where ORDER BY created_at DESC LIMIT ? OFFSET ?");
+$stmt->bindValue(1, $perPage, PDO::PARAM_INT);
+$stmt->bindValue(2, $offset, PDO::PARAM_INT);
+$stmt->execute();
+$messages = $stmt->fetchAll();
+
+$realCount = (int)$pdo->query("SELECT COUNT(*) FROM messages WHERE (is_spam = 0 OR is_spam IS NULL)")->fetchColumn();
+$spamCount = (int)$pdo->query("SELECT COUNT(*) FROM messages WHERE is_spam = 1")->fetchColumn();
+$unreadRealCount = (int)$pdo->query("SELECT COUNT(*) FROM messages WHERE (is_spam = 0 OR is_spam IS NULL) AND is_read = 0")->fetchColumn();
+$allCount = (int)$pdo->query("SELECT COUNT(*) FROM messages")->fetchColumn();
 
 $page_title = 'Messages';
 require_once __DIR__ . '/../layout.php';
@@ -25,16 +76,41 @@ layout_head($page_title);
 <div class="topbar">
   <div class="topbar-title">Messages</div>
   <div class="topbar-right">
-    <span style="font-size:0.82rem;color:var(--slate);"><?= $total ?> total</span>
+    <span style="font-size:0.82rem;color:var(--slate);">Real: <?= $realCount ?> &nbsp;|&nbsp; Spam: <?= $spamCount ?> &nbsp;|&nbsp; Unread real: <?= $unreadRealCount ?></span>
   </div>
 </div>
 
 <div class="content">
+  <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1rem;">
+    <?php
+      $tabs = [
+        'real' => "Real ($realCount)",
+        'unread' => "Unread Real ($unreadRealCount)",
+        'spam' => "Spam ($spamCount)",
+        'all' => "All ($allCount)",
+      ];
+      foreach ($tabs as $key => $label):
+        $active = $filter === $key;
+    ?>
+      <a href="?filter=<?= urlencode($key) ?>" class="tb-btn <?= $active ? 'tb-btn-primary' : 'tb-btn-ghost' ?>" style="<?= $active ? '' : '' ?>"><?= e($label) ?></a>
+    <?php endforeach; ?>
+  </div>
+
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="card-body" style="padding:1rem 1.25rem;">
+      <div style="font-size:0.82rem;color:var(--slate);line-height:1.7;">
+        <strong style="color:var(--slatel);">Spam protection:</strong> New contact form messages are auto-classified. Real messages trigger an email notification to <strong style="color:var(--slatel);"><?= e(defined('SMTP_FROM') ? SMTP_FROM : 'your inbox') ?></strong>. Spam is stored here for review (not emailed).
+        <br>Optional job/cron (recommended as backup): <code style="color:var(--teal);">php <?= e(str_replace('\\','/', realpath(__DIR__ . '/../../notify-real-messages.php') ?: (dirname(__DIR__,2) . '/notify-real-messages.php'))) ?></code>
+        or call <code style="color:var(--teal);">/notify-real-messages.php?secret=YOUR_CRON_SECRET</code>
+      </div>
+    </div>
+  </div>
+
   <?php if (empty($messages)): ?>
     <div class="empty">
-      <div class="empty-icon">📭</div>
-      <div class="empty-title">No messages yet</div>
-      <p>Contact form submissions will appear here.</p>
+      <div class="empty-icon">📥</div>
+      <div class="empty-title">No messages in this view</div>
+      <p><?= $filter === 'spam' ? 'Spam messages will appear here when detected.' : 'Contact form submissions will appear here.' ?></p>
     </div>
   <?php else: ?>
     <div class="card">
@@ -45,6 +121,7 @@ layout_head($page_title);
               <th></th>
               <th>From</th>
               <th>Email</th>
+              <th>Status</th>
               <th>Budget</th>
               <th>Date</th>
               <th>Actions</th>
@@ -52,21 +129,42 @@ layout_head($page_title);
           </thead>
           <tbody>
             <?php foreach ($messages as $m): ?>
-              <tr style="<?= !$m['is_read'] ? 'background:rgba(0,201,174,0.03);' : '' ?>">
+              <?php $isSpam = (int)($m['is_spam'] ?? 0) === 1; $isRead = (int)($m['is_read'] ?? 0) === 1; ?>
+              <tr style="<?= (!$isRead && !$isSpam) ? 'background:rgba(0,201,174,0.03);' : '' ?>">
                 <td style="width:36px;">
-                  <?php if (!$m['is_read']): ?>
-                    <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--teal);"></span>
+                  <?php if (!$isRead && !$isSpam): ?>
+                    <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--teal);" title="Unread real message"></span>
+                  <?php elseif ($isSpam): ?>
+                    <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#f59e0b;" title="Spam"></span>
                   <?php endif; ?>
                 </td>
                 <td style="font-weight:600;color:var(--white);"><?= e($m['name']) ?></td>
                 <td><a href="mailto:<?= e($m['email']) ?>" style="color:var(--teal);text-decoration:none;"><?= e($m['email']) ?></a></td>
+                <td>
+                  <?php if ($isSpam): ?>
+                    <span class="badge" style="background:rgba(245,158,11,0.12);color:#fbbf24;border:1px solid rgba(245,158,11,0.25);">Spam</span>
+                    <div style="font-size:0.68rem;color:var(--slate);margin-top:0.25rem;">Score: <?= (int)($m['spam_score'] ?? 0) ?></div>
+                  <?php else: ?>
+                    <span class="badge badge-published">Real</span>
+                    <?php if (!empty($m['notified_at'])): ?>
+                      <div style="font-size:0.68rem;color:var(--slate);margin-top:0.25rem;">Notified</div>
+                    <?php elseif (!empty($m['notification_error'])): ?>
+                      <div style="font-size:0.68rem;color:#FCA5A5;margin-top:0.25rem;">Notify failed</div>
+                    <?php endif; ?>
+                  <?php endif; ?>
+                </td>
                 <td><?= e($m['budget'] ?: '—') ?></td>
                 <td style="white-space:nowrap;"><?= date('M d, Y', strtotime($m['created_at'])) ?></td>
                 <td>
-                  <div class="actions">
-                    <a href="?view=<?= $m['id'] ?>" class="act-btn">View</a>
+                  <div class="actions" style="flex-wrap:wrap;">
+                    <a href="?<?= e(http_build_query(array_merge($_GET, ['view' => $m['id']]))) ?>" class="act-btn">View</a>
+                    <form method="POST" action="?<?= e(http_build_query($_GET)) ?>" style="display:inline;">
+                      <input type="hidden" name="id" value="<?= (int)$m['id'] ?>">
+                      <input type="hidden" name="action" value="<?= $isSpam ? 'mark_real' : 'mark_spam' ?>">
+                      <button type="submit" class="act-btn"><?= $isSpam ? 'Mark Real' : 'Mark Spam' ?></button>
+                    </form>
                     <form method="POST" action="delete.php" class="confirm-form" onsubmit="return confirm('Delete this message?')">
-                      <input type="hidden" name="id" value="<?= $m['id'] ?>">
+                      <input type="hidden" name="id" value="<?= (int)$m['id'] ?>">
                       <button type="submit" class="act-btn act-btn-danger">Delete</button>
                     </form>
                   </div>
@@ -81,7 +179,8 @@ layout_head($page_title);
     <?php if ($pages > 1): ?>
       <div class="pagination">
         <?php for ($i = 1; $i <= $pages; $i++): ?>
-          <a class="page-btn <?= $i === $page ? 'active' : '' ?>" href="?page=<?= $i ?>"><?= $i ?></a>
+          <?php $qs = $_GET; $qs['page'] = $i; unset($qs['view']); ?>
+          <a class="page-btn <?= $i === $page ? 'active' : '' ?>" href="?<?= e(http_build_query($qs)) ?>"><?= $i ?></a>
         <?php endfor; ?>
       </div>
     <?php endif; ?>
@@ -96,23 +195,43 @@ if (isset($_GET['view'])) {
   $msg->execute([$id]);
   $msg = $msg->fetch();
   if ($msg) {
-    // Mark as read
+    $isSpamMsg = (int)($msg['is_spam'] ?? 0) === 1;
+    // Mark as read only for real messages (or mark anyway; keep simple and mark read)
     $pdo->prepare("UPDATE messages SET is_read = 1 WHERE id = ?")->execute([$id]);
-    echo '<div style="position:fixed;inset:0;z-index:200;background:rgba(4,10,18,0.85);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;" onclick="if(event.target===this)this.remove()">';
-    echo '<div style="background:var(--navy2);border:1px solid var(--borderl);border-radius:12px;max-width:640px;width:95%;max-height:85vh;overflow-y:auto;padding:2.5rem;">';
-    echo '<div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:1.5rem;">';
-    echo '<div><h2 style="font-size:1.1rem;font-weight:700;color:var(--white);margin-bottom:0.3rem;">' . e($msg['name']) . '</h2>';
+    $closeQs = $_GET; unset($closeQs['view']);
+    $closeUrl = ADMIN_URL . '/messages/index.php' . ($closeQs ? ('?' . http_build_query($closeQs)) : '');
+    echo '<div style="position:fixed;inset:0;z-index:200;background:rgba(4,10,18,0.85);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;" onclick="if(event.target===this)window.location.href=' . json_encode($closeUrl) . '">';
+    echo '<div style="background:var(--navy2);border:1px solid var(--borderl);border-radius:12px;max-width:720px;width:95%;max-height:85vh;overflow-y:auto;padding:2.5rem;">';
+    echo '<div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:1.5rem;gap:1rem;">';
+    echo '<div><div style="display:flex;gap:0.5rem;align-items:center;margin-bottom:0.5rem;">';
+    echo '<h2 style="font-size:1.1rem;font-weight:700;color:var(--white);margin:0;">' . e($msg['name']) . '</h2>';
+    if ($isSpamMsg) {
+      echo '<span class="badge" style="background:rgba(245,158,11,0.12);color:#fbbf24;border:1px solid rgba(245,158,11,0.25);">Spam</span>';
+    } else {
+      echo '<span class="badge badge-published">Real</span>';
+    }
+    echo '</div>';
     echo '<a href="mailto:' . e($msg['email']) . '" style="color:var(--teal);font-size:0.85rem;text-decoration:none;">' . e($msg['email']) . '</a></div>';
-    echo '<span style="font-size:0.78rem;color:var(--slate);white-space:nowrap;">' . date('M d, Y — H:i', strtotime($msg['created_at'])) . '</span>';
+    echo '<span style="font-size:0.78rem;color:var(--slate);white-space:nowrap;">' . date('M d, Y - H:i', strtotime($msg['created_at'])) . '</span>';
     echo '</div>';
     if ($msg['company']) echo '<p style="font-size:0.82rem;color:var(--slate);margin-bottom:0.5rem;"><strong>Company:</strong> ' . e($msg['company']) . '</p>';
-    if ($msg['budget']) echo '<p style="font-size:0.82rem;color:var(--slate);margin-bottom:1rem;"><strong>Budget:</strong> ' . e($msg['budget']) . '</p>';
-    echo '<div style="border-top:1px solid var(--border);padding-top:1.25rem;">';
+    if ($msg['budget']) echo '<p style="font-size:0.82rem;color:var(--slate);margin-bottom:0.5rem;"><strong>Budget:</strong> ' . e($msg['budget']) . '</p>';
+    echo '<p style="font-size:0.82rem;color:var(--slate);margin-bottom:0.5rem;"><strong>Spam score:</strong> ' . (int)($msg['spam_score'] ?? 0) . '</p>';
+    if (!empty($msg['spam_reason'])) echo '<p style="font-size:0.82rem;color:var(--slate);margin-bottom:0.5rem;"><strong>Signals:</strong> ' . e($msg['spam_reason']) . '</p>';
+    if (!empty($msg['ip_address'])) echo '<p style="font-size:0.82rem;color:var(--slate);margin-bottom:0.5rem;"><strong>IP:</strong> ' . e($msg['ip_address']) . '</p>';
+    if (!empty($msg['notified_at'])) echo '<p style="font-size:0.82rem;color:var(--slate);margin-bottom:0.5rem;"><strong>Notified:</strong> ' . e($msg['notified_at']) . '</p>';
+    if (!empty($msg['notification_error'])) echo '<p style="font-size:0.82rem;color:#FCA5A5;margin-bottom:0.5rem;"><strong>Notification error:</strong> ' . e($msg['notification_error']) . '</p>';
+    echo '<div style="border-top:1px solid var(--border);padding-top:1.25rem;margin-top:1rem;">';
     echo '<p style="font-size:0.88rem;color:var(--slatel);line-height:1.8;white-space:pre-wrap;">' . e($msg['body']) . '</p>';
     echo '</div>';
-    echo '<div style="margin-top:1.5rem;display:flex;gap:0.75rem;">';
-    echo '<a href="mailto:' . e($msg['email']) . '?subject=Re: ' . e($msg['subject'] ?: 'Your message') . '" style="padding:0.6rem 1.25rem;background:var(--teal);color:var(--navy);border:none;border-radius:7px;font-size:0.82rem;font-weight:700;text-decoration:none;">Reply via Email</a>';
-    echo '<button onclick="this.closest(\'div[style]\').remove()" style="padding:0.6rem 1.25rem;background:transparent;border:1px solid var(--borderl);color:var(--slatel);border-radius:7px;font-size:0.82rem;font-weight:600;cursor:pointer;">Close</button>';
+    echo '<div style="margin-top:1.5rem;display:flex;gap:0.75rem;flex-wrap:wrap;">';
+    echo '<a href="mailto:' . e($msg['email']) . '?subject=Re: ' . rawurlencode($msg['subject'] ?: 'Your message') . '" style="padding:0.6rem 1.25rem;background:var(--teal);color:var(--navy);border:none;border-radius:7px;font-size:0.82rem;font-weight:700;text-decoration:none;">Reply via Email</a>';
+    echo '<form method="POST" action="?' . e(http_build_query($closeQs)) . '" style="display:inline;">';
+    echo '<input type="hidden" name="id" value="' . (int)$msg['id'] . '">';
+    echo '<input type="hidden" name="action" value="' . ($isSpamMsg ? 'mark_real' : 'mark_spam') . '">';
+    echo '<button type="submit" style="padding:0.6rem 1.25rem;background:transparent;border:1px solid var(--borderl);color:var(--slatel);border-radius:7px;font-size:0.82rem;font-weight:600;cursor:pointer;">' . ($isSpamMsg ? 'Mark as Real' : 'Mark as Spam') . '</button>';
+    echo '</form>';
+    echo '<a href="' . e($closeUrl) . '" style="padding:0.6rem 1.25rem;background:transparent;border:1px solid var(--borderl);color:var(--slatel);border-radius:7px;font-size:0.82rem;font-weight:600;text-decoration:none;">Close</a>';
     echo '</div>';
     echo '</div></div>';
   }

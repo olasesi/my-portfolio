@@ -214,71 +214,96 @@ require_once __DIR__ . '/../config.php';
 require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/helpers.php';
 require_once __DIR__ . '/../includes/settings.php';
+require_once __DIR__ . '/../includes/spam.php';
+require_once __DIR__ . '/../includes/notify.php';
 
-use PHPMailer\PHPMailer\PHPMailer;
-use PHPMailer\PHPMailer\SMTP;
-use PHPMailer\PHPMailer\Exception;
-
-/* ── Server-side form handling ── */
+/* Server-side form handling */
 $sent    = false;
 $error   = false;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['fname'])) {
-  $fname   = trim($_POST['fname']   ?? '');
-  $lname   = trim($_POST['lname']   ?? '');
-  $email   = filter_var(trim($_POST['email'] ?? ''), FILTER_VALIDATE_EMAIL);
-  $company = trim($_POST['company'] ?? '');
-  $budget  = trim($_POST['budget']  ?? '');
-  $message = trim($_POST['message'] ?? '');
+  $fname   = trim((string)($_POST['fname']   ?? ''));
+  $lname   = trim((string)($_POST['lname']   ?? ''));
+  $email   = filter_var(trim((string)($_POST['email'] ?? '')), FILTER_VALIDATE_EMAIL);
+  $company = trim((string)($_POST['company'] ?? ''));
+  $budget  = trim((string)($_POST['budget']  ?? ''));
+  $message = trim((string)($_POST['message'] ?? ''));
+  $hpName  = spam_honeypot_field_name();
+  $honeypot = trim((string)($_POST[$hpName] ?? ''));
+  $startedAt = (int)($_POST['form_started_at'] ?? 0);
 
   if ($fname && $lname && $email && $message) {
     $pdo = db();
-    $fullName = "$fname $lname";
-    $subject = "Portfolio enquiry from $fullName" . ($company ? " — $company" : '');
+    ensure_message_spam_columns($pdo);
 
-    $pdo->prepare("
-      INSERT INTO messages (name, email, company, budget, subject, body)
-      VALUES (?, ?, ?, ?, ?, ?)
-    ")->execute([$fullName, $email, $company ?: null, $budget ?: null, $subject, $message]);
+    $fullName = $fname . ' ' . $lname;
+    $subject = "Portfolio enquiry from {$fullName}" . ($company ? " - {$company}" : '');
+    $ip = (string)($_SERVER['REMOTE_ADDR'] ?? '');
+    $ua = substr((string)($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 255);
 
-    // Send email notification via PHPMailer
-    $mail = new PHPMailer(true);
+    $spam = classify_contact_message([
+      'name' => $fullName,
+      'email' => (string)$email,
+      'company' => $company,
+      'budget' => $budget,
+      'subject' => $subject,
+      'message' => $message,
+      'honeypot' => $honeypot,
+    ], [
+      'started_at' => $startedAt,
+      'ip' => $ip,
+      'user_agent' => $ua,
+    ]);
+
+    $isSpam = !empty($spam['is_spam']) ? 1 : 0;
+    $spamScore = (int)($spam['score'] ?? 0);
+    $spamReason = spam_reasons_to_text($spam['reasons'] ?? []);
+
     try {
-      $mail->isSMTP();
-      $mail->Host       = SMTP_HOST;
-      $mail->SMTPAuth   = true;
-      $mail->Username   = SMTP_USERNAME;
-      $mail->Password   = SMTP_PASSWORD;
-      $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
-      $mail->Port       = SMTP_PORT;
-      $mail->CharSet    = 'UTF-8';
+      $pdo->prepare("
+        INSERT INTO messages (name, email, company, budget, subject, body, is_spam, spam_score, spam_reason, ip_address, user_agent)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ")->execute([
+        $fullName,
+        $email,
+        $company ?: null,
+        $budget ?: null,
+        $subject,
+        $message,
+        $isSpam,
+        $spamScore,
+        $spamReason ?: null,
+        $ip ?: null,
+        $ua ?: null,
+      ]);
+    } catch (Throwable $e) {
+      // Fallback for older schema (no spam columns yet)
+      $pdo->prepare("
+        INSERT INTO messages (name, email, company, budget, subject, body)
+        VALUES (?, ?, ?, ?, ?, ?)
+      ")->execute([$fullName, $email, $company ?: null, $budget ?: null, $subject, $message]);
+    }
 
-      $mail->setFrom(SMTP_FROM, SMTP_FROM_NAME);
-      $mail->addAddress(SMTP_FROM);
-      $mail->addReplyTo($email, $fullName);
+    $messageId = (int)$pdo->lastInsertId();
 
-      $mail->isHTML(true);
-      $mail->Subject = $subject;
-
-      $body  = "<h2 style='color:#07111F;'>New Contact Form Submission</h2>";
-      $body .= "<table style='border-collapse:collapse;width:100%;max-width:600px;'>";
-      $body .= "<tr><td style='padding:8px 12px;font-weight:700;background:#f4f4f4;border:1px solid #ddd;'>Name</td><td style='padding:8px 12px;border:1px solid #ddd;'>{$fullName}</td></tr>";
-      $body .= "<tr><td style='padding:8px 12px;font-weight:700;background:#f4f4f4;border:1px solid #ddd;'>Email</td><td style='padding:8px 12px;border:1px solid #ddd;'>{$email}</td></tr>";
-      if ($company) $body .= "<tr><td style='padding:8px 12px;font-weight:700;background:#f4f4f4;border:1px solid #ddd;'>Company</td><td style='padding:8px 12px;border:1px solid #ddd;'>{$company}</td></tr>";
-      if ($budget)  $body .= "<tr><td style='padding:8px 12px;font-weight:700;background:#f4f4f4;border:1px solid #ddd;'>Budget</td><td style='padding:8px 12px;border:1px solid #ddd;'>{$budget}</td></tr>";
-      $body .= "</table>";
-      $body .= "<h3 style='margin-top:20px;color:#07111F;'>Message</h3>";
-      $body .= "<p style='line-height:1.7;color:#333;'>" . nl2br(htmlspecialchars($message)) . "</p>";
-      $body .= "<hr style='margin-top:20px;border:none;border-top:1px solid #ddd;'>";
-      $body .= "<p style='font-size:12px;color:#999;'>This message was sent via the contact form on ahmed-olusesi.com</p>";
-
-      $mail->Body = $body;
-      $mail->AltBody = "Name: {$fullName}\nEmail: {$email}\n" . ($company ? "Company: {$company}\n" : '') . ($budget ? "Budget: {$budget}\n" : '') . "\nMessage:\n{$message}";
-
-      $mail->send();
-    } catch (Exception $e) {
-      // Email failed but message is saved in DB — log error, don't block user
-      error_log("PHPMailer error: " . $mail->ErrorInfo);
+    // Only notify for real messages (spam stays in admin for review)
+    if (!$isSpam) {
+      $notifyResult = send_real_contact_notification([
+        'id' => $messageId,
+        'name' => $fullName,
+        'email' => $email,
+        'company' => $company,
+        'budget' => $budget,
+        'subject' => $subject,
+        'body' => $message,
+        'spam_score' => $spamScore,
+        'spam_reason' => $spamReason,
+      ], $pdo);
+      if (empty($notifyResult['ok'])) {
+        error_log('Real message notification failed: ' . ($notifyResult['error'] ?? 'unknown error'));
+      }
+    } else {
+      error_log('Contact form spam captured (score=' . $spamScore . '): ' . $spamReason);
     }
 
     $sent = true;
@@ -397,6 +422,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['fname'])) {
                 <?php endif; ?>
 
                 <form method="POST" action="/contact">
+                  <input type="hidden" name="form_started_at" value="<?= time() ?>" />
+                  <div style="position:absolute;left:-5000px;top:auto;width:1px;height:1px;overflow:hidden;" aria-hidden="true">
+                    <label for="website">Website</label>
+                    <input type="text" id="website" name="<?= e(spam_honeypot_field_name()) ?>" tabindex="-1" autocomplete="off" value="" />
+                  </div>
                   <div class="fr">
                     <div class="fg">
                       <label class="fl" for="fname">First Name *</label>

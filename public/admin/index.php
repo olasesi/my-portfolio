@@ -3,20 +3,23 @@ require_once __DIR__ . '/../../config.php';
 require_once __DIR__ . '/../../includes/db.php';
 require_once __DIR__ . '/../../includes/auth.php';
 require_once __DIR__ . '/../../includes/helpers.php';
+require_once __DIR__ . '/../../includes/spam.php';
 
 require_login();
-
 require_once __DIR__ . '/layout.php';
 
 $pdo = db();
+ensure_message_spam_columns($pdo);
 
-$totalMessages     = $pdo->query('SELECT COUNT(*) FROM messages')->fetchColumn();
-$unreadMessages    = $pdo->query("SELECT COUNT(*) FROM messages WHERE is_read = 0")->fetchColumn();
-$totalProjects     = $pdo->query('SELECT COUNT(*) FROM projects')->fetchColumn();
-$publishedProjects = $pdo->query("SELECT COUNT(*) FROM projects WHERE status='published'")->fetchColumn();
+$totalMessages     = (int)$pdo->query('SELECT COUNT(*) FROM messages')->fetchColumn();
+$realMessages      = (int)$pdo->query("SELECT COUNT(*) FROM messages WHERE (is_spam = 0 OR is_spam IS NULL)")->fetchColumn();
+$spamMessages      = (int)$pdo->query("SELECT COUNT(*) FROM messages WHERE is_spam = 1")->fetchColumn();
+$unreadMessages    = (int)$pdo->query("SELECT COUNT(*) FROM messages WHERE (is_spam = 0 OR is_spam IS NULL) AND is_read = 0")->fetchColumn();
+$totalProjects     = (int)$pdo->query('SELECT COUNT(*) FROM projects')->fetchColumn();
+$publishedProjects = (int)$pdo->query("SELECT COUNT(*) FROM projects WHERE status='published'")->fetchColumn();
 
 $recentMessages = $pdo->query("
-    SELECT m.id, m.name, m.email, m.subject, m.is_read, m.created_at
+    SELECT m.id, m.name, m.email, m.subject, m.is_read, m.is_spam, m.spam_score, m.created_at
     FROM messages m
     ORDER BY m.created_at DESC
     LIMIT 8
@@ -27,8 +30,8 @@ layout_head('Dashboard');
 <div class="topbar">
   <div class="topbar-title">Dashboard</div>
   <div class="topbar-right">
-    <a class="tb-btn tb-btn-ghost" href="<?= BLOG_URL ?>/admin/index.php" target="_blank">Blog Admin ↗</a>
-    <a class="tb-btn tb-btn-primary" href="<?= ADMIN_URL ?>/settings/index.php">⚙️ Site Settings</a>
+    <a class="tb-btn tb-btn-ghost" href="<?= BLOG_URL ?>/admin/index.php" target="_blank">Blog Admin &nearr;</a>
+    <a class="tb-btn tb-btn-primary" href="<?= ADMIN_URL ?>/settings/index.php">&#9881; Site Settings</a>
   </div>
 </div>
 
@@ -37,16 +40,16 @@ layout_head('Dashboard');
 
   <div class="stats-row" style="grid-template-columns:repeat(4,1fr);">
     <div class="stat-card">
-      <div class="stat-num"><?= $totalMessages ?></div>
-      <div class="stat-label">Total Messages</div>
+      <div class="stat-num"><?= $realMessages ?></div>
+      <div class="stat-label">Real Messages</div>
     </div>
     <div class="stat-card">
       <div class="stat-num"><?= $unreadMessages ?></div>
-      <div class="stat-label">Unread</div>
+      <div class="stat-label">Unread Real</div>
     </div>
     <div class="stat-card">
-      <div class="stat-num"><?= $totalProjects ?></div>
-      <div class="stat-label">Total Projects</div>
+      <div class="stat-num"><?= $spamMessages ?></div>
+      <div class="stat-label">Spam Captured</div>
     </div>
     <div class="stat-card">
       <div class="stat-num"><?= $publishedProjects ?></div>
@@ -72,6 +75,7 @@ layout_head('Dashboard');
         </thead>
         <tbody>
           <?php foreach ($recentMessages as $m): ?>
+            <?php $isSpam = (int)($m['is_spam'] ?? 0) === 1; $isRead = (int)($m['is_read'] ?? 0) === 1; ?>
             <tr>
               <td style="color:var(--white);font-weight:600;max-width:220px;">
                 <?= e($m['name']) ?>
@@ -79,15 +83,17 @@ layout_head('Dashboard');
               <td><?= e($m['subject'] ?: '—') ?></td>
               <td><?= fmt_date($m['created_at']) ?></td>
               <td>
-                <?php if ($m['is_read']): ?>
-                  <span class="badge badge-published">● Read</span>
+                <?php if ($isSpam): ?>
+                  <span class="badge" style="background:rgba(245,158,11,0.12);color:#fbbf24;border:1px solid rgba(245,158,11,0.25);">Spam</span>
+                <?php elseif ($isRead): ?>
+                  <span class="badge badge-published">Read</span>
                 <?php else: ?>
-                  <span class="badge badge-draft">● Unread</span>
+                  <span class="badge badge-draft">Unread</span>
                 <?php endif; ?>
               </td>
               <td>
                 <div class="actions">
-                  <a class="act-btn" href="<?= ADMIN_URL ?>/messages/index.php">View</a>
+                  <a class="act-btn" href="<?= ADMIN_URL ?>/messages/index.php?filter=<?= $isSpam ? 'spam' : 'real' ?>&view=<?= (int)$m['id'] ?>">View</a>
                 </div>
               </td>
             </tr>
@@ -96,7 +102,7 @@ layout_head('Dashboard');
       </table>
     <?php else: ?>
       <div class="empty">
-        <div class="empty-icon">📬</div>
+        <div class="empty-icon">📥</div>
         <div class="empty-title">No messages yet</div>
         <p style="margin-top:0.5rem;font-size:0.84rem;">
           Contact form submissions will show up here.
