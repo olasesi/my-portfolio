@@ -38,9 +38,28 @@ function send_real_contact_notification(array $message, PDO $pdo): array {
         $mail->SMTPAuth   = true;
         $mail->Username   = SMTP_USERNAME;
         $mail->Password   = SMTP_PASSWORD;
-        $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
-        $mail->Port       = SMTP_PORT;
+
+        $port = (int)(defined('SMTP_PORT') ? SMTP_PORT : 587);
+        $enc  = strtolower(trim((string)(defined('SMTP_ENCRYPTION') ? SMTP_ENCRYPTION : '')));
+        // Handle common cPanel configs (and misconfigs like 465+tls).
+        if ($enc === 'ssl' || $enc === 'smtps' || ($port === 465 && $enc !== 'tls' && $enc !== 'starttls')) {
+            $mail->SMTPSecure = PHPMailer::ENCRYPTION_SMTPS; // implicit SSL (usually 465)
+            if ($port <= 0) $port = 465;
+        } elseif ($enc === 'tls' || $enc === 'starttls' || $port === 587) {
+            $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS; // STARTTLS (usually 587)
+            if ($port <= 0) $port = 587;
+        } else {
+            $mail->SMTPSecure = $enc ?: PHPMailer::ENCRYPTION_STARTTLS;
+            if ($port <= 0) $port = 587;
+        }
+        // Explicit mismatch guard: port 465 is implicit SSL on most hosts.
+        if ($port === 465) {
+            $mail->SMTPSecure = PHPMailer::ENCRYPTION_SMTPS;
+        }
+
+        $mail->Port       = $port;
         $mail->CharSet    = 'UTF-8';
+        $mail->Timeout    = 20;
 
         $mail->setFrom(SMTP_FROM, SMTP_FROM_NAME ?: 'Website');
         $mail->addAddress($to);
