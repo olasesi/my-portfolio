@@ -2,6 +2,8 @@
 require_once __DIR__ . '/../config.php';
 require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/helpers.php';
+if (!defined('BLOG_URL')) define('BLOG_URL', 'https://blog.ahmed-olusesi.com');
+if (!defined('SITE_URL')) define('SITE_URL', 'https://ahmed-olusesi.com');
 
 $pdo = db();
 

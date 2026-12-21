@@ -30,7 +30,8 @@ layout_head('Dashboard');
 <div class="topbar">
   <div class="topbar-title">Dashboard</div>
   <div class="topbar-right">
-    <a class="tb-btn tb-btn-ghost" href="<?= BLOG_URL ?>/admin/index.php" target="_blank">Blog Admin &nearr;</a>
+    <?php $blogAdminUrl = defined('BLOG_URL') ? BLOG_URL . '/admin/index.php' : ''; ?>
+    <?php if ($blogAdminUrl): ?><a class="tb-btn tb-btn-ghost" href="<?= e($blogAdminUrl) ?>" target="_blank">Blog Admin &nearr;</a><?php endif; ?>
     <a class="tb-btn tb-btn-primary" href="<?= ADMIN_URL ?>/settings/index.php">&#9881; Site Settings</a>
   </div>
 </div>

@@ -5,7 +5,7 @@
 Options -Indexes -MultiViews
 DirectoryIndex index.php
 
-# ── Security Headers ─────────────────────────────────────
+# ── Security Headers ─────────────────────────────────────────
 <IfModule mod_headers.c>
     Header always set X-Content-Type-Options "nosniff"
     Header always set X-Frame-Options "SAMEORIGIN"
@@ -14,12 +14,12 @@ DirectoryIndex index.php
     Header always unset X-Powered-By
 </IfModule>
 
-# ── Block sensitive files ─────────────────────────────────
+# ── Block sensitive files ────────────────────────────────────
 <FilesMatch "\.(env|log|sh|sql|bak|ini|pem|key|htpasswd)$">
     Require all denied
 </FilesMatch>
 
-# ── Custom Error Pages ────────────────────────────────────
+# ── Custom Error Pages ───────────────────────────────────────
 # Relative to the site root (public/ is at /public/ on the server,
 # and at /<folder>/public/ on local XAMPP Apache).
 ErrorDocument 400 /public/errors/400.php
@@ -29,7 +29,7 @@ ErrorDocument 404 /public/errors/404.php
 ErrorDocument 500 /public/errors/500.php
 ErrorDocument 503 /public/errors/503.php
 
-# ── URL Rewriting ─────────────────────────────────────────
+# ── URL Rewriting ────────────────────────────────────────────
 <IfModule mod_rewrite.c>
     RewriteEngine On
     # NOTE: no RewriteBase here — relative substitutions resolve against the
@@ -42,20 +42,22 @@ ErrorDocument 503 /public/errors/503.php
     RewriteCond %{REQUEST_FILENAME} -f [OR]
     RewriteCond %{REQUEST_FILENAME} -d
     RewriteRule ^ - [L]
+
     # 3. Legacy blog deep links -> blog subdomain (posts live there)
     RewriteRule ^blog/(.*)$ https://blog.ahmed-olusesi.com/$1 [R=301,L]
     RewriteRule ^post/([a-z0-9-]+)/?$ https://blog.ahmed-olusesi.com/post/$1 [R=301,L]
-# 5. Route clean URLs → .php files
+
+    # 4. Route clean URLs -> .php files
     RewriteCond %{REQUEST_FILENAME}.php -f
     RewriteRule ^(.+?)/?$ $1.php [L]
 
-    # 6. Trailing slash removal
+    # 5. Trailing slash removal (except explicit admin dirs/files under /public/)
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteRule ^(.*)/$ $1 [R=301,L]
 
 </IfModule>
 
-# ── Browser Caching ───────────────────────────────────────
+# ── Browser Caching ──────────────────────────────────────────
 <IfModule mod_expires.c>
     ExpiresActive On
     ExpiresByType image/jpeg              "access plus 1 year"
@@ -69,7 +71,7 @@ ErrorDocument 503 /public/errors/503.php
     ExpiresByType font/woff               "access plus 1 year"
 </IfModule>
 
-# ── Gzip Compression ─────────────────────────────────────
+# ── Gzip Compression ─────────────────────────────────────────
 <IfModule mod_deflate.c>
     AddOutputFilterByType DEFLATE text/html text/plain text/css
     AddOutputFilterByType DEFLATE application/javascript application/json

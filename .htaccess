@@ -8,33 +8,41 @@ Options -Indexes
 RewriteEngine On
 RewriteBase /
 
-# ── 1. Block sensitive project files ─────────────────────
+# ── 1. Block sensitive project files ───────────────────────
 RewriteRule ^(composer\.(json|lock)|\.env.*|vendor(/.*)?|src(/.*)?)$ - [F,L]
 
-# ── 2. Blog subdomain — bypass the public/ funnel ────────
+# ── 2. Blog subdomain — bypass the public/ funnel ─────────
 # blog.ahmed-olusesi.com is served from the /blog folder (its own docroot),
 # so it must NOT be rewritten into public/.
 RewriteCond %{HTTP_HOST} ^blog\. [NC]
 RewriteRule ^ - [L]
 
-# ── 3. Already inside public/ — stop, prevent loop ───────
+# ── 3. If a browser hits /public/... directly, redirect to clean URL ──
+RewriteCond %{THE_REQUEST} \s/+public/(\S*) [NC]
+RewriteRule ^ /%1 [R=301,L]
+
+# ── 3b. Already inside public/ (internal rewrite) — stop loop ──
 RewriteCond %{REQUEST_URI} ^/public/ [NC]
 RewriteRule ^ - [L]
 
-# ── 3b. Normalize admin directory URLs (avoid /public/ exposure) ──
+# ── 3c. Normalize admin directory URLs ──
 RewriteRule ^admin$ /admin/ [R=301,L]
 RewriteRule ^admin/(messages|projects|settings)$ /admin/$1/ [R=301,L]
 
-# ── 4. Legacy .php URLs → clean URLs (301) ───────────────
+# ── 4. Legacy .php URLs → clean URLs (301) ────────────────
 RewriteRule ^index\.php$ / [R=301,L]
 RewriteRule ^(about|portfolio|contact|blog)\.php$ /$1 [R=301,L]
 
-# ── 5. Clean URLs → public/<page>.php ────────────────────
+# ── 5. Clean URLs → public/<page>.php ───────────────────────
 # Maps /about, /portfolio, /contact, /blog to their .php files.
 # A literal list (not %{DOCUMENT_ROOT}) so it works on any host.
 RewriteRule ^(about|portfolio|contact|blog)/?$ public/$1.php [L]
 
-# ── 6. Forward everything else into public/ ──────────────
+# ── 6. Admin directory indexes (serve directly to avoid /public/ slash redirect) ──
+RewriteRule ^admin/?$ public/admin/index.php [L]
+RewriteRule ^admin/(messages|projects|settings)/?$ public/admin/$1/index.php [L]
+
+# ── 7. Forward everything else into public/ ────────────────
 RewriteRule ^(.*)$ public/$1 [L]
 
 # php -- BEGIN cPanel-generated handler, do not edit
