@@ -42,15 +42,10 @@ ErrorDocument 503 /public/errors/503.php
     RewriteCond %{REQUEST_FILENAME} -f [OR]
     RewriteCond %{REQUEST_FILENAME} -d
     RewriteRule ^ - [L]
-
-    # 3. Legacy blog deep links → blog subdomain (posts live there)
+    # 3. Legacy blog deep links -> blog subdomain (posts live there)
     RewriteRule ^blog/(.*)$ https://blog.ahmed-olusesi.com/$1 [R=301,L]
     RewriteRule ^post/([a-z0-9-]+)/?$ https://blog.ahmed-olusesi.com/post/$1 [R=301,L]
-
-    # 4. Legacy /admin → blog subdomain admin
-    RewriteRule ^admin(/.*)?$ https://blog.ahmed-olusesi.com/admin$1 [R=301,L]
-
-    # 5. Route clean URLs → .php files
+# 5. Route clean URLs → .php files
     RewriteCond %{REQUEST_FILENAME}.php -f
     RewriteRule ^(.+?)/?$ $1.php [L]
 
