@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 require_once __DIR__ . '/../../config.php';
 require_once __DIR__ . '/../../includes/db.php';
 require_once __DIR__ . '/../../includes/auth.php';
@@ -52,7 +52,7 @@ layout_head('Dashboard');
 <div class="content">
   <?php render_flash(); ?>
 
-  <div class="stats-row" style="grid-template-columns:repeat(4,1fr);">
+  <div class="stats-row stats-row-4">
     <div class="stat-card">
       <div class="stat-num"><?= $realMessages ?></div>
       <div class="stat-label">Real Messages</div>
@@ -91,11 +91,11 @@ layout_head('Dashboard');
           <?php foreach ($recentMessages as $m): ?>
             <?php $isSpam = (int)($m['is_spam'] ?? 0) === 1; $isRead = (int)($m['is_read'] ?? 0) === 1; ?>
             <tr>
-              <td style="color:var(--white);font-weight:600;max-width:220px;">
+              <td style="color:var(--white);font-weight:600;max-width:220px;" data-label="Name">
                 <?= e($m['name']) ?>
               </td>
-              <td><?= e($m['subject'] ?: '—') ?></td>
-              <td><?= fmt_date($m['created_at']) ?></td>
+              <td><?= e($m['subject'] ?: 'â€”') ?></td>
+              <td data-label="Date"><?= fmt_date($m['created_at']) ?></td>
               <td>
                 <?php if ($isSpam): ?>
                   <span class="badge" style="background:rgba(245,158,11,0.12);color:#fbbf24;border:1px solid rgba(245,158,11,0.25);">Spam</span>
@@ -116,7 +116,7 @@ layout_head('Dashboard');
       </table>
     <?php else: ?>
       <div class="empty">
-        <div class="empty-icon">📥</div>
+        <div class="empty-icon">ðŸ“¥</div>
         <div class="empty-title">No messages yet</div>
         <p style="margin-top:0.5rem;font-size:0.84rem;">
           Contact form submissions will show up here.
@@ -127,3 +127,5 @@ layout_head('Dashboard');
 </div>
 
 <?php layout_foot(); ?>
+
+

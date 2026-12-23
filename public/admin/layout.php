@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 // Usage: include this file AFTER setting $page_title
 // Call layout_head() at the top, layout_foot() at the bottom.
 
@@ -8,7 +8,7 @@ function layout_head(string $title = 'Dashboard'): void { ?>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title><?= htmlspecialchars($title) ?> — Admin</title>
+  <title><?= htmlspecialchars($title) ?> - Admin</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -29,7 +29,7 @@ function layout_head(string $title = 'Dashboard'): void { ?>
 
     body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--navy); color: var(--slatel); min-height: 100vh; display: flex; }
 
-    /* ── SIDEBAR ── */
+    /* SIDEBAR */
     .sidebar {
       width: var(--sidebar-w); flex-shrink: 0;
       background: var(--navy2); border-right: 1px solid var(--border);
@@ -72,64 +72,67 @@ function layout_head(string $title = 'Dashboard'): void { ?>
     }
     .sb-logout:hover { background: rgba(239,68,68,0.2); }
 
-    /* ── MAIN CONTENT ── */
-    .main { margin-left: var(--sidebar-w); flex: 1; min-height: 100vh; display: flex; flex-direction: column; }
+    /* MAIN CONTENT */
+    .main { margin-left: var(--sidebar-w); flex: 1; min-height: 100vh; display: flex; flex-direction: column; min-width: 0; }
     .topbar {
       background: var(--navy2); border-bottom: 1px solid var(--border);
       padding: 1rem 2rem; display: flex; align-items: center;
-      justify-content: space-between; position: sticky; top: 0; z-index: 50;
+      justify-content: space-between; position: sticky; top: 0; z-index: 50; gap: 1rem; flex-wrap: wrap;
     }
     .topbar-title { font-size: 1rem; font-weight: 700; color: var(--white); }
-    .topbar-right { display: flex; gap: 0.75rem; align-items: center; }
+    .topbar-right { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
     .tb-btn {
       padding: 0.5rem 1rem; border-radius: 7px; font-size: 0.8rem; font-weight: 600;
       text-decoration: none; transition: all 0.2s; display: inline-flex; align-items: center; gap: 0.4rem;
+      border: 1px solid transparent; cursor: pointer; font-family: inherit;
     }
     .tb-btn-primary { background: var(--teal); color: var(--navy); }
     .tb-btn-primary:hover { background: #00DEC0; }
-    .tb-btn-ghost { border: 1px solid var(--borderl); color: var(--slatel); }
+    .tb-btn-ghost { border: 1px solid var(--borderl); color: var(--slatel); background: transparent; }
     .tb-btn-ghost:hover { border-color: var(--teal); color: var(--teal); }
+    .tb-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    .content { padding: 2rem; flex: 1; }
+    .content { padding: 2rem; flex: 1; min-width: 0; }
 
-    /* ── CARDS ── */
+    /* CARDS */
     .card {
       background: var(--navy2); border: 1px solid var(--border);
       border-radius: 12px; overflow: hidden;
     }
     .card-header {
       padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between;
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
     }
     .card-title { font-size: 0.9rem; font-weight: 700; color: var(--white); }
     .card-body { padding: 1.5rem; }
 
-    /* ── STAT CARDS ── */
+    /* STAT CARDS */
     .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1.75rem; }
+    .stats-row-4 { grid-template-columns: repeat(4, 1fr); }
     .stat-card { background: var(--navy2); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; }
     .stat-num { font-size: 2rem; font-weight: 800; color: var(--teal); line-height: 1; margin-bottom: 0.35rem; }
     .stat-label { font-size: 0.78rem; color: var(--slate); }
 
-    /* ── TABLE ── */
+    /* TABLE */
     .tbl { width: 100%; border-collapse: collapse; }
     .tbl th { font-size: 0.67rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--slate); padding: 0.75rem 1rem; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
     .tbl td { padding: 0.9rem 1rem; border-bottom: 1px solid var(--border); font-size: 0.84rem; color: var(--slatel); vertical-align: middle; }
     .tbl tr:last-child td { border-bottom: none; }
     .tbl tr:hover td { background: rgba(255,255,255,0.02); }
 
-    /* ── BADGES ── */
+    /* BADGES */
     .badge { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.2rem 0.65rem; border-radius: 100px; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
     .badge-published { background: rgba(0,201,174,0.12); color: var(--teal); border: 1px solid rgba(0,201,174,0.25); }
     .badge-draft { background: rgba(122,145,170,0.15); color: var(--slate); border: 1px solid rgba(122,145,170,0.25); }
 
-    /* ── ACTION BUTTONS ── */
+    /* ACTION BUTTONS */
     .actions { display: flex; gap: 0.4rem; }
-    .act-btn { padding: 0.35rem 0.75rem; border-radius: 6px; font-size: 0.75rem; font-weight: 600; text-decoration: none; transition: all 0.2s; border: 1px solid var(--borderl); color: var(--slatel); }
+    .act-btn { padding: 0.35rem 0.75rem; border-radius: 6px; font-size: 0.75rem; font-weight: 600; text-decoration: none; transition: all 0.2s; border: 1px solid var(--borderl); color: var(--slatel); background: transparent; cursor: pointer; font-family: inherit; }
     .act-btn:hover { color: var(--white); border-color: var(--teal); }
     .act-btn-danger { border-color: rgba(239,68,68,0.3); color: #FCA5A5; }
     .act-btn-danger:hover { background: rgba(239,68,68,0.1); border-color: rgba(239,68,68,0.5); }
 
-    /* ── FORMS ── */
+    /* FORMS */
     .fg { margin-bottom: 1.35rem; }
     .fl { display: block; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--slate); margin-bottom: 0.5rem; }
     .fc { width: 100%; padding: 0.75rem 1rem; background: rgba(255,255,255,0.04); border: 1px solid var(--borderl); border-radius: 8px; color: var(--white); font-family: inherit; font-size: 0.88rem; outline: none; transition: border-color 0.2s; }
@@ -144,20 +147,20 @@ function layout_head(string $title = 'Dashboard'): void { ?>
     .btn-cancel { padding: 0.8rem 1.5rem; background: transparent; border: 1px solid var(--borderl); color: var(--slatel); border-radius: 8px; font-size: 0.88rem; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block; transition: all 0.2s; }
     .btn-cancel:hover { border-color: var(--teal); color: var(--teal); }
 
-    /* ── FILE INPUT ── */
+    /* FILE INPUT */
     .file-input-wrap { position: relative; }
     .file-preview { margin-top: 0.75rem; max-height: 160px; border-radius: 8px; border: 1px solid var(--borderl); display: block; }
 
-    /* ── DELETE CONFIRM ── */
+    /* DELETE CONFIRM */
     .confirm-form { display: inline; }
 
-    /* ── EMPTY STATE ── */
+    /* EMPTY STATE */
     .empty { text-align: center; padding: 4rem 2rem; color: var(--slate); }
     .empty-icon { font-size: 2.5rem; margin-bottom: 1rem; }
     .empty-title { font-size: 1rem; font-weight: 700; color: var(--slatel); margin-bottom: 0.5rem; }
 
-    /* ── PAGINATION ── */
-    .pagination { display: flex; gap: 0.4rem; align-items: center; margin-top: 1.5rem; }
+    /* PAGINATION */
+    .pagination { display: flex; gap: 0.4rem; align-items: center; margin-top: 1.5rem; flex-wrap: wrap; }
     .page-btn { padding: 0.45rem 0.85rem; border-radius: 7px; border: 1px solid var(--borderl); color: var(--slatel); text-decoration: none; font-size: 0.82rem; transition: all 0.2s; }
     .page-btn:hover, .page-btn.active { background: var(--teal); color: var(--navy); border-color: var(--teal); font-weight: 700; }
     .page-btn.disabled { opacity: 0.35; pointer-events: none; }
@@ -173,16 +176,39 @@ function layout_head(string $title = 'Dashboard'): void { ?>
       z-index: 99; backdrop-filter: blur(4px);
     }
 
+    .col-check { width: 44px; text-align: center; }
+    .col-dot { width: 36px; }
+    .msg-check, #selectAllMessages { width: 16px; height: 16px; accent-color: #00C9AE; cursor: pointer; }
+    .msg-mobile-dot { display: none; width: 8px; height: 8px; border-radius: 50%; background: var(--teal); margin-left: 0.45rem; vertical-align: middle; }
+
     @media (max-width: 900px) {
       .sidebar { transform: translateX(-100%); transition: transform 0.3s ease; }
       .sidebar.open { transform: translateX(0); }
       .sidebar-overlay.open { display: block; }
       .menu-toggle { display: block; }
       .main { margin-left: 0; }
-      .stats-row { grid-template-columns: 1fr 1fr; }
+      .stats-row, .stats-row-4 { grid-template-columns: 1fr 1fr; }
       .form-row { grid-template-columns: 1fr; }
       .content { padding: 1.25rem; }
       .topbar { padding: 1rem 1.25rem 1rem 3.5rem !important; }
+    }
+
+    @media (max-width: 760px) {
+      .stats-row, .stats-row-4 { grid-template-columns: 1fr; }
+      .topbar { align-items: flex-start; }
+      .topbar-right { width: 100%; }
+      .tbl thead { display: none; }
+      .tbl, .tbl tbody, .tbl tr, .tbl td { display: block; width: 100%; }
+      .tbl tr { border-bottom: 1px solid var(--border); padding: 0.75rem 1rem; }
+      .tbl td { border-bottom: none; padding: 0.35rem 0; display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; }
+      .tbl td::before { content: attr(data-label); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--slate); flex: 0 0 88px; padding-top: 0.15rem; }
+      .tbl td.col-check, .tbl td.col-dot { display: inline-flex; width: auto; padding: 0 0.5rem 0.25rem 0; justify-content: flex-start; }
+      .tbl td.col-check::before, .tbl td.col-dot::before { display: none; }
+      .tbl td.col-dot { padding-right: 0; }
+      .msg-mobile-dot { display: inline-block; }
+      .actions { justify-content: flex-end; flex-wrap: wrap; }
+      .bulk-bar .card-body { align-items: stretch !important; }
+      .bulk-bar .tb-btn { width: 100%; justify-content: center; }
     }
   </style>
 </head>
@@ -204,23 +230,23 @@ function sb_active(string $path): string {
 
   <div class="sb-section">Website</div>
   <a class="sb-link <?= sb_active('/admin/index') ?>" href="<?= ADMIN_URL ?>/index.php">
-    <span class="sb-icon">📊</span> Dashboard
+    <span class="sb-icon">dY"S</span> Dashboard
   </a>
   <a class="sb-link <?= sb_active('/messages/') ?>" href="<?= ADMIN_URL ?>/messages/index.php">
-    <span class="sb-icon">📬</span> Messages
+    <span class="sb-icon">dY"�</span> Messages
   </a>
   <a class="sb-link <?= sb_active('/projects/') ?>" href="<?= ADMIN_URL ?>/projects/index.php">
-    <span class="sb-icon">💼</span> Projects
+    <span class="sb-icon">dY'�</span> Projects
   </a>
 
   <div class="sb-section">Settings</div>
   <a class="sb-link <?= sb_active('/settings/') ?>" href="<?= ADMIN_URL ?>/settings/index.php">
-    <span class="sb-icon">⚙️</span> Site Settings
+    <span class="sb-icon">�sT�,?</span> Site Settings
   </a>
 
   <div class="sb-section">Site</div>
   <a class="sb-link" href="<?= SITE_URL ?>" target="_blank">
-    <span class="sb-icon">🌐</span> View Site
+    <span class="sb-icon">dYO?</span> View Site
   </a>
 
   <div class="sb-bottom">
@@ -251,3 +277,6 @@ function closeSidebar() {
 </body>
 </html>
 <?php } // end layout_foot
+
+
+
