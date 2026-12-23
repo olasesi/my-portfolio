@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 // Usage: include this file AFTER setting $page_title
 // Call layout_head() at the top, layout_foot() at the bottom.
 
